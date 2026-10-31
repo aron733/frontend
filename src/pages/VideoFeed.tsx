@@ -63,7 +63,7 @@ export default function VideoFeed({ onFermer, onOuvrirPage }: { onFermer: () => 
         headers: { Authorization: `Bearer ${token}` }
       });
       // Recharger les videos pour mettre a jour le compteur
-      const res = await axios.get(`${API_URL}/social/posts/`, {
+      const res = await axios.get(`${API_URL}/social/videofeed/`, {
         headers: { Authorization: `Bearer ${token}` }
       });
       const avecVideo = (res.data.posts || []).filter((p: any) =>
