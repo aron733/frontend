@@ -23,6 +23,7 @@ interface Message {
   role: 'user' | 'assistant';
   content: string;
   image?: string;
+  video?: string;
   estFichier?: boolean;
   nomFichier?: string;
 }
@@ -284,6 +285,18 @@ function Vokyvo({ onRetour }: { onRetour?: () => void }) {
       if (response.data.chat_id) setChatIdActif(response.data.chat_id);
 
       // Cas 1 : image générée
+      if (response.data.video_url) {
+        const newMsg = {
+          role: 'assistant' as const,
+          content: '',
+          video: response.data.video_url,
+        };
+        setMessages(prev => [...prev, newMsg]);
+        if (response.data.chat_id) setChatIdActif(response.data.chat_id);
+        setLoading(false);
+        return;
+      }
+
       if (response.data.image_url) {
         setMessages(prev => [...prev, {
           role: 'assistant',
@@ -407,6 +420,7 @@ function Vokyvo({ onRetour }: { onRetour?: () => void }) {
         role: m.role,
         content: m.contenu,
         image: m.image_url || undefined,
+        video: m.video_url || undefined,
         estFichier: m.est_fichier || false,
         nomFichier: m.nom_fichier || undefined,
       }));
@@ -514,6 +528,16 @@ function Vokyvo({ onRetour }: { onRetour?: () => void }) {
             return (
               <div key={index} style={{ ...styles.messageRow, justifyContent: estUser ? 'flex-end' : 'flex-start' }}>
                 <div style={{ maxWidth: estUser ? '85%' : '90%' }}>
+                  {msg.video && (
+                    <div style={{ marginBottom: '10px' }}>
+                      <video
+                        src={msg.video}
+                        controls
+                        playsInline
+                        style={{ maxWidth: '100%', maxHeight: '500px', borderRadius: '12px', display: 'block' }}
+                      />
+                    </div>
+                  )}
                   {msg.image && (
                     <div style={{ position: 'relative', display: 'inline-block' }}>
                       <img
