@@ -141,10 +141,19 @@ export default function ConsoleLogin({ onLogin }: { onLogin: (token: string) => 
           <p style={{ color: '#888', fontSize: '18px', textAlign: 'center', marginBottom: '40px' }}>Publiez un post ou appelez VOKYVO AI en une seule requête HTTP.</p>
           
           <pre style={{ background: 'rgba(0,0,0,0.5)', border: '1px solid #2a2a3e', borderRadius: '16px', padding: '30px', fontSize: '15px', overflowX: 'auto', color: '#ccc', fontFamily: 'monospace', lineHeight: 1.8 }}>
-{`curl -X POST https://api.vokyvo.com/api/social/publier/ \\
+{`# API Social
+curl -X POST https://api.vokyvo.com/api/social/publier/ \\
   -H "Content-Type: application/json" \\
-  -H "Authorization: Bearer VOTRE_CLE" \\
+  -H "Authorization: Bearer vky_votre_cle_social" \\
   -d '{"texte": "Mon post automatique !"}'`}
+          </pre>
+
+          <pre style={{ background: 'rgba(0,0,0,0.5)', border: '1px solid #2a2a3e', borderRadius: '16px', padding: '30px', fontSize: '15px', overflowX: 'auto', color: '#ccc', fontFamily: 'monospace', lineHeight: 1.8, marginTop: '16px' }}>
+{`# API IA (VOKYVO AI)
+curl -X POST https://api.vokyvo.com/api/ia/chat/ \\
+  -H "Content-Type: application/json" \\
+  -H "Authorization: Bearer vok_votre_cle_ia" \\
+  -d '{"message": "Bonjour VOKYVO AI !"}'`}
           </pre>
         </div>
       </div>
