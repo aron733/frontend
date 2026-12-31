@@ -52,7 +52,7 @@ export default function ConsoleLogin({ onLogin }: { onLogin: (token: string) => 
               <span style={{ background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>l'API VOKYVO</span>
             </h2>
             <p style={{ color: '#aaa', fontSize: '18px', marginBottom: '30px', lineHeight: 1.6 }}>
-              Connectez vos bots, vos journaux ou vos outils. Publiez automatiquement sur le fil VOKYVO Social en quelques lignes de code.
+              Connectez vos bots, vos journaux ou vos outils. Publiez automatiquement sur le fil VOKYVO Social et appelez VOKYVO AI depuis vos applications en quelques lignes de code.
             </p>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '15px' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '10px', color: '#ccc' }}>
@@ -128,7 +128,7 @@ export default function ConsoleLogin({ onLogin }: { onLogin: (token: string) => 
             <div style={{ textAlign: 'center' }}>
               <div style={{ width: '60px', height: '60px', borderRadius: '50%', background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 20px', fontSize: '24px', fontWeight: 800, color: '#fff' }}>3</div>
               <h3 style={{ color: '#fff', fontSize: '20px', marginBottom: '10px' }}>C'est publié</h3>
-              <p style={{ color: '#888', fontSize: '15px' }}>Votre post apparaît instantanément sur le fil VOKYVO Social.</p>
+              <p style={{ color: '#888', fontSize: '15px' }}>Votre post apparaît instantanément sur le fil VOKYVO Social, ou votre requête IA reçoit sa réponse.</p>
             </div>
           </div>
         </div>
@@ -138,7 +138,7 @@ export default function ConsoleLogin({ onLogin }: { onLogin: (token: string) => 
       <div style={{ padding: '80px 20px', borderTop: '1px solid rgba(255,255,255,0.05)' }}>
         <div style={{ maxWidth: '900px', margin: '0 auto' }}>
           <h2 style={{ color: '#fff', fontSize: '36px', fontWeight: 800, textAlign: 'center', marginBottom: '15px' }}>Simple comme une requête</h2>
-          <p style={{ color: '#888', fontSize: '18px', textAlign: 'center', marginBottom: '40px' }}>Publiez un post en une seule requête HTTP.</p>
+          <p style={{ color: '#888', fontSize: '18px', textAlign: 'center', marginBottom: '40px' }}>Publiez un post ou appelez VOKYVO AI en une seule requête HTTP.</p>
           
           <pre style={{ background: 'rgba(0,0,0,0.5)', border: '1px solid #2a2a3e', borderRadius: '16px', padding: '30px', fontSize: '15px', overflowX: 'auto', color: '#ccc', fontFamily: 'monospace', lineHeight: 1.8 }}>
 {`curl -X POST https://api.vokyvo.com/api/social/publier/ \\
