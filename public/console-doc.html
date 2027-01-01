@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Documentation API VOKYVO — Console développeur</title>
 <link rel="canonical" href="https://vokyvo.com/console-doc">
-<meta name="description" content="Documentation officielle de l'API VOKYVO : authentification par clé, API Social (publication automatique), API IA (Vokyvo AI), rate limits, exemples curl et gestion des erreurs.">
+<meta name="description" content="Documentation officielle de l'API VOKYVO : authentification par clé, API Social (publication automatique), API IA (Vokyvo AI), API Terminal (données de marché), rate limits, exemples curl et gestion des erreurs.">
 <meta name="robots" content="index, follow">
-<meta name="keywords" content="API VOKYVO, documentation VOKYVO, console développeur VOKYVO, API Social, API IA, clé API, vky_, vok_, rate limit, Burkina Faso">
+<meta name="keywords" content="API VOKYVO, documentation VOKYVO, console développeur VOKYVO, API Social, API IA, API Terminal, clé API, vky_, vok_, vkd_, rate limit, Burkina Faso">
 
 <script type="application/ld+json">
 {
@@ -123,15 +123,41 @@ td{color:#aaa}
   "reponse": "Bonjour ! Je suis Vokyvo AI..."
 }</code></pre>
 
-<h2>5. Rate limits</h2>
+
+<h2>5. API Terminal (Data)</h2>
+<p>Consommez les données de marché prêtes du Terminal VOKYVO : COT institutionnel, Retail (Myfxbook), Fear &amp; Greed, bougies (candles), cotations Forex, instruments, news, calendrier.</p>
+
+<h3><span class="tag get">GET</span> /api/terminal/cot</h3>
+<p>Positions institutionnelles (COT CFTC) pour 18 paires (majeures + croisées + BTCUSD).</p>
+<h3><span class="tag get">GET</span> /api/terminal/retail</h3>
+<p>Sentiment Retail (Myfxbook Community Outlook).</p>
+<h3><span class="tag get">GET</span> /api/terminal/fear-greed</h3>
+<p>Indice Fear &amp; Greed.</p>
+<h3><span class="tag get">GET</span> /api/terminal/candles?symbol=XAUUSD&amp;timeframe=H1&amp;count=100</h3>
+<p>Bougies OHLC (Exness). Timeframes : M1, M5, M15, M30, H1, H4, D1.</p>
+<h3><span class="tag get">GET</span> /api/terminal/quotes/forex</h3>
+<p>Cotations Forex temps réel (bid/ask).</p>
+<h3><span class="tag get">GET</span> /api/terminal/instruments</h3>
+<p>Liste des instruments disponibles.</p>
+<h3><span class="tag get">GET</span> /api/terminal/news</h3>
+<p>Actualités économiques.</p>
+<h3><span class="tag get">GET</span> /api/terminal/calendar</h3>
+<p>Calendrier économique.</p>
+
+<p><strong style="color:#fff;">Exemple :</strong></p>
+<pre><code>curl https://api.vokyvo.com/api/terminal/cot \
+  -H "Authorization: Bearer vkd_votre_cle_data"</code></pre>
+
+<h2>6. Rate limits</h2>
 <table>
 <tr><th>API</th><th>Limite / heure</th><th>Limite / jour</th></tr>
 <tr><td>Social (publication)</td><td>50</td><td>200</td></tr>
 <tr><td>IA (chat)</td><td>50</td><td>200</td></tr>
+<tr><td>Terminal / Data</td><td>12</td><td>24</td></tr>
 </table>
 <p>Ces limites sont <strong style="color:#fff;">par compte</strong>, toutes clés confondues. Un dépassement renvoie un code <code>429</code>.</p>
 
-<h2>6. Codes d'erreur</h2>
+<h2>7. Codes d'erreur</h2>
 <table>
 <tr><th>Code</th><th>Signification</th></tr>
 <tr><td>200</td><td>Succès</td></tr>
@@ -142,15 +168,44 @@ td{color:#aaa}
 <tr><td>500</td><td>Erreur serveur (réessayez plus tard)</td></tr>
 </table>
 
-<h2>7. Bonnes pratiques</h2>
+<h2>8. Bonnes pratiques</h2>
 <ul>
 <li>Ne jamais exposer votre clé dans du code frontend public.</li>
 <li>Révoquer immédiatement une clé qui a fuité.</li>
 <li>Utiliser une clé par projet/integration (traçabilité).</li>
+<li><strong style="color:#fff;">Mettre en cache les réponses côté client</strong> — avec 12 req/heure, un appel toutes les 5 minutes atteint la limite. Les données COT sont hebdomadaires, le calendrier change peu : cachez agressivement.</li>
+</ul>
+
+<h3 style="color:#fff;">Cache recommandé pour l'API Terminal (Data)</h3>
+<table>
+<tr><th>Endpoint</th><th>Fréquence de mise à jour réelle</th><th>Cache conseillé</th></tr>
+<tr><td><code>/api/terminal/cot</code></td><td>Hebdomadaire (CFTC, vendredi soir)</td><td>12 heures</td></tr>
+<tr><td><code>/api/terminal/retail</code></td><td>Temps réel (Myfxbook)</td><td>5 minutes</td></tr>
+<tr><td><code>/api/terminal/fear-greed</code></td><td>Quelques fois par jour</td><td>1 heure</td></tr>
+<tr><td><code>/api/terminal/candles</code></td><td>Temps réel (Exness)</td><td>1 minute (H1) / 5 minutes (D1)</td></tr>
+<tr><td><code>/api/terminal/quotes/forex</code></td><td>Temps réel</td><td>5 secondes</td></tr>
+<tr><td><code>/api/terminal/news</code></td><td>Quelques minutes</td><td>10 minutes</td></tr>
+<tr><td><code>/api/terminal/calendar</code></td><td>Quelques heures</td><td>1 heure</td></tr>
+<tr><td><code>/api/terminal/instruments</code></td><td>Rare</td><td>24 heures</td></tr>
+</table>
+<p>Le serveur mutualise déjà les appels aux sources externes (Exness, CFTC, Myfxbook) pour tous les utilisateurs, mais <strong style="color:#fff;">votre quota de 12 req/heure est par compte</strong>. Sans cache, un script qui interroge toutes les 30 secondes atteint la limite en 6 minutes.</p>
+<p><strong style="color:#fff;">Exemple de cache simple (Node.js) :</strong></p>
+<pre><code>const cache = new Map();
+async function getCot() {
+  const now = Date.now();
+  const cached = cache.get('cot');
+  if (cached && now - cached.ts < 12 * 3600 * 1000) return cached.data;
+  const r = await fetch('https://api.vokyvo.com/api/terminal/cot', {
+    headers: { Authorization: 'Bearer vkd_votre_cle' }
+  });
+  const data = await r.json();
+  cache.set('cot', { data, ts: now });
+  return data;
+}</code></pre>
 <li>Respecter les rate limits (backoff exponentiel si 429).</li>
 </ul>
 
-<h2>8. Support</h2>
+<h2>9. Support</h2>
 <p>Un problème ? <a href="https://vokyvo.com/help">Consultez le centre d'aide</a> ou contactez-nous depuis la console.</p>
 
 <div class="footer">

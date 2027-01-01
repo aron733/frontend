@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VOKYVO Terminal, TV et API Data : l'écosystème s'ouvre — VOKYVO</title>
+<meta name="description" content="VOKYVO lance son Terminal de trading (Exness, COT CFTC, Myfxbook, Fear & Greed, candles), sa chaîne TV linéaire 24/7 en HLS, et ouvre les données aux développeurs via une clé API dédiée vkd_ (12 req/heure, 24/jour).">
+<meta name="keywords" content="VOKYVO, Terminal, TV, API Data, Exness, COT, Myfxbook, Fear and Greed, HLS, FFmpeg, clé API, vkd_, Burkina Faso, Ouagadougou">
+<meta name="author" content="Aron VOKOUMA">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://vokyvo.com/blog/vokyvo-terminal-tv">
+
+<!-- Open Graph -->
+<meta property="og:type" content="article">
+<meta property="og:title" content="VOKYVO Terminal, TV et API Data : l'écosystème s'ouvre">
+<meta property="og:description" content="Terminal de trading, chaîne TV 24/7 et clé API Data vkd_ : retour sur une nouvelle étape de VOKYVO.">
+<meta property="og:url" content="https://vokyvo.com/blog/vokyvo-terminal-tv">
+<meta property="og:site_name" content="VOKYVO">
+<meta property="og:locale" content="fr_FR">
+<meta property="article:published_time" content="2027-01-01T20:00:00+00:00">
+<meta property="article:author" content="Aron VOKOUMA">
+<meta property="article:section" content="Produit">
+
+<!-- Twitter -->
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="VOKYVO Terminal, TV et API Data : l'écosystème s'ouvre">
+<meta name="twitter:description" content="Terminal de trading, chaîne TV 24/7 et clé API Data vkd_.">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": "VOKYVO Terminal, TV et API Data : l'écosystème s'ouvre",
+  "description": "Lancement du Terminal de trading VOKYVO, de la chaîne TV linéaire 24/7 et de la clé API Data vkd_ pour les développeurs.",
+  "datePublished": "2027-01-01T20:00:00+00:00",
+  "dateModified": "2027-01-01T20:00:00+00:00",
+  "author": {
+    "@type": "Person",
+    "name": "Aron VOKOUMA",
+    "url": "https://vokyvo.com/aron-vokouma"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "VOKYVO LABS",
+    "url": "https://vokyvo.com",
+    "logo": {
+      "@type": "ImageObject",
+      "url": "https://vokyvo.com/icon-512.png"
+    }
+  },
+  "mainEntityOfPage": {
+    "@type": "WebPage",
+    "@id": "https://vokyvo.com/blog/vokyvo-terminal-tv"
+  },
+  "inLanguage": "fr"
+}
+</script>
+
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: #0a0a0f; color: #e8e8f0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; line-height: 1.7; }
+  a { color: #8b9eff; text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .header { padding: 20px; background: #111120; }
+  .header a { color: #fff; font-weight: 700; font-size: 18px; letter-spacing: 1px; }
+  .container { max-width: 720px; margin: 0 auto; padding: 40px 20px 80px; }
+  .meta { color: #888; font-size: 14px; margin-bottom: 30px; padding-bottom: 20px; border-bottom: 1px solid #1a1a2e; }
+  h1 { color: #fff; font-size: 32px; line-height: 1.3; margin: 0 0 16px; }
+  h2 { color: #fff; font-size: 22px; margin: 40px 0 14px; }
+  p { color: #c8c8d4; font-size: 16px; margin: 0 0 16px; }
+  ul { color: #c8c8d4; font-size: 16px; margin: 0 0 16px 22px; }
+  li { margin-bottom: 8px; }
+  code { background: #1a1a2e; color: #8b9eff; padding: 2px 6px; border-radius: 4px; font-size: 14px; }
+  pre { background: #111120; border: 1px solid #2a2a3e; border-radius: 10px; padding: 16px; overflow-x: auto; margin: 16px 0; }
+  pre code { background: none; padding: 0; color: #c8d0ff; font-size: 13px; }
+  .footer { padding: 40px 20px; text-align: center; border-top: 1px solid #1a1a2e; color: #666; font-size: 13px; }
+</style>
+</head>
+<body>
+
+<div class="header"><a href="https://vokyvo.com">VOKYVO</a></div>
+
+<div class="container">
+  <div class="meta">1er janvier 2027 · Aron VOKOUMA · 5 min de lecture</div>
+  <h1>VOKYVO Terminal, TV et API Data : l'écosystème s'ouvre</h1>
+
+  <p>Depuis Ouagadougou, je construis VOKYVO comme une plateforme complète : messagerie, visio, IA, cours, actualités. Mais ces dernières semaines, trois nouveaux briques ont vu le jour — et surtout, <strong>elles s'ouvrent aux développeurs</strong>.</p>
+
+  <h2>1. VOKYVO Terminal : les données de marché en un seul endroit</h2>
+  <p>Le Terminal agrège ce que les traders passent leur temps à assembler à la main :</p>
+  <ul>
+    <li><strong>Exness</strong> — cotations Forex temps réel (bid/ask) et bougies OHLC (M1 → D1)</li>
+    <li><strong>COT institutionnel</strong> (CFTC) — positions des grands intervenants sur 18 paires (majeures + croisées + BTCUSD)</li>
+    <li><strong>Retail</strong> (Myfxbook Community Outlook) — sentiment des particuliers, Long/Short %</li>
+    <li><strong>Fear &amp; Greed</strong> — indice de peur/extrême avidité</li>
+    <li><strong>Investing.com</strong> — actualités économiques et calendrier</li>
+  </ul>
+  <p>Tout est exposé sur <code>terminal.vokyvo.com</code>, avec un graphique <code>lightweight-charts</code>, des indicateurs (SMA, RSI, MACD, Ichimoku, SuperTrend, VWAP), et des outils de dessin.</p>
+
+  <h2>2. VOKYVO TV : une chaîne linéaire 24/7 en HLS</h2>
+  <p><code>tv.vokyvo.com/live/stream.m3u8</code> est une vraie chaîne TV : un planning en boucle, un rendu FFmpeg (logo en haut à droite, bandeau « Now » + horloge), et un flux HLS lisible dans VLC, IPTVnator ou n'importe quel player IPTV.</p>
+  <p>Le serveur tourne sur le même VPS Ubuntu (2 vCPU, 8 Go), avec Nginx + Cloudflare. Le transcodage est en <code>ultrafast</code>, 854×480, 25 fps, 800 kbps — léger pour tenir sur une petite machine.</p>
+
+  <h2>3. API Data : une clé <code>vkd_</code> pour consommer les données</h2>
+  <p>Plutôt que chaque développeur recolle Exness, CFTC, Myfxbook et Investing, VOKYVO expose ses endpoints prêts :</p>
+  <ul>
+    <li><code>GET /api/terminal/cot</code></li>
+    <li><code>GET /api/terminal/retail</code></li>
+    <li><code>GET /api/terminal/fear-greed</code></li>
+    <li><code>GET /api/terminal/candles?symbol=XAUUSD&amp;timeframe=H1&amp;count=100</code></li>
+    <li><code>GET /api/terminal/quotes/forex</code></li>
+    <li><code>GET /api/terminal/instruments</code></li>
+    <li><code>GET /api/terminal/news</code></li>
+    <li><code>GET /api/terminal/calendar</code></li>
+  </ul>
+  <p>L'accès se fait avec une clé de type <code>data</code>, préfixe <code>vkd_</code>, générée depuis <code>console.vokyvo.com</code>. Exemple :</p>
+  <pre><code>curl https://api.vokyvo.com/api/terminal/cot \
+  -H "Authorization: Bearer vkd_votre_cle_data"</code></pre>
+
+  <h2>4. Isolation des clés : chaque API a son territoire</h2>
+  <p>Trois types de clés coexistent, et ils sont strictement cloisonnés :</p>
+  <ul>
+    <li><code>vky_</code> — API Social (publication automatique)</li>
+    <li><code>vok_</code> — API IA (Vokyvo AI)</li>
+    <li><code>vkd_</code> — API Terminal / Data</li>
+  </ul>
+  <p>Une clé <code>vok_</code> ne peut pas appeler les données Terminal, une clé <code>vkd_</code> ne peut pas publier de post social ni appeler l'IA. Testé dans les trois sens : <code>401</code> systématique.</p>
+
+  <h2>5. Rate limits et cache</h2>
+  <p>L'API Data est limitée à <strong>12 requêtes/heure et 24/jour par compte</strong> — pour protéger les sources externes et garder le service réactif. La documentation recommande un cache côté client :</p>
+  <ul>
+    <li>COT : 12 heures (données hebdomadaires)</li>
+    <li>Retail : 5 minutes</li>
+    <li>Fear &amp; Greed : 1 heure</li>
+    <li>Candles : 1 à 5 minutes selon le timeframe</li>
+  </ul>
+  <p>Sans cache, un script qui interroge toutes les 30 secondes atteint la limite en quelques minutes.</p>
+
+  <h2>Ce que ça change</h2>
+  <p>VOKYVO n'est plus seulement une super-app : c'est aussi une <strong>infrastructure de données</strong> accessible en quelques lignes de code. Un développeur à Ouagadougou, Dakar ou Abidjan peut désormais construire son propre outil de trading, son bot, son dashboard — sans courir après les APIs.</p>
+
+  <p>La documentation complète est sur <a href="https://vokyvo.com/console-doc">vokyvo.com/console-doc</a>, et les clés se génèrent sur <a href="https://console.vokyvo.com">console.vokyvo.com</a>.</p>
+
+  <p><em>— Aron VOKOUMA, fondateur de VOKYVO</em></p>
+</div>
+
+<div class="footer">
+  <p>© 2026 VOKYVO LABS — Ouagadougou, Burkina Faso</p>
+  <p><a href="https://vokyvo.com/blog">Retour au blog</a></p>
+</div>
+
+</body>
+</html>

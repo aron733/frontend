@@ -6,12 +6,13 @@ import { API_URL } from '../config';
 export default function ConsoleDashboard({ token, onLogout }: { token: string, onLogout: () => void }) {
     const [clesSocial, setClesSocial] = useState<any[]>([]);
   const [clesIa, setClesIa] = useState<any[]>([]);
+  const [clesData, setClesData] = useState<any[]>([]);
   const [stats, setStats] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [modalQuitter, setModalQuitter] = useState(false);
   const [deconnexionEnCours, setDeconnexionEnCours] = useState(false);
   const [menuOuvert, setMenuOuvert] = useState(false);
-  const [section, setSection] = useState<'dashboard' | 'social-cles' | 'ia-cles' | 'docs' | 'social-api' | 'ia-api'>('dashboard');
+  const [section, setSection] = useState<'dashboard' | 'social-cles' | 'ia-cles' | 'data-cles' | 'docs' | 'social-api' | 'ia-api' | 'data-api'>('dashboard');
   
   // Modales
   const [modalCreer, setModalCreer] = useState(false);
@@ -31,12 +32,14 @@ export default function ConsoleDashboard({ token, onLogout }: { token: string, o
 
   const chargerCles = async () => {
     try {
-      const [resSocial, resIa] = await Promise.all([
+      const [resSocial, resIa, resData] = await Promise.all([
         axios.get(`${API_URL}/console/keys/?type=social`, { headers: { Authorization: `Bearer ${token}` } }),
         axios.get(`${API_URL}/console/keys/?type=ia`, { headers: { Authorization: `Bearer ${token}` } }),
+        axios.get(`${API_URL}/console/keys/?type=data`, { headers: { Authorization: `Bearer ${token}` } }),
       ]);
       setClesSocial(resSocial.data.keys || []);
       setClesIa(resIa.data.keys || []);
+      setClesData(resData.data.keys || []);
     } catch {
       toast.error('Erreur de chargement des clés');
     } finally {
@@ -50,7 +53,7 @@ export default function ConsoleDashboard({ token, onLogout }: { token: string, o
     if (!nomCle.trim() || creationEnCours) return;
     setCreationEnCours(true);
     try {
-      const typeCle = section === 'social-cles' ? 'social' : 'ia';
+      const typeCle = section === 'social-cles' ? 'social' : (section === 'data-cles' ? 'data' : 'ia');
       const res = await axios.post(`${API_URL}/console/keys/creer/`, { nom: nomCle, type: typeCle }, { headers: { Authorization: `Bearer ${token}` } });
       const nouvelleCle = res.data?.cle || res.data?.key || null;
       if (nouvelleCle) {
@@ -175,6 +178,16 @@ export default function ConsoleDashboard({ token, onLogout }: { token: string, o
           Doc IA
         </button>
 
+        <p style={{ color: '#888', fontSize: '12px', margin: '15px 0 5px', textTransform: 'uppercase', fontWeight: 'bold' }}>API Terminal</p>
+        <button onClick={() => { setSection('data-cles'); setMenuOuvert(false); }} style={{ display: 'flex', alignItems: 'center', gap: '10px', width: '100%', padding: '14px', marginBottom: '8px', background: 'transparent', border: 'none', color: section === 'data-cles' ? '#667eea' : '#ccc', cursor: 'pointer', textAlign: 'left', fontSize: '15px' }}>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          Clés Data
+        </button>
+        <button onClick={() => { setSection('data-api'); setMenuOuvert(false); }} style={{ display: 'flex', alignItems: 'center', gap: '10px', width: '100%', padding: '14px', marginBottom: '8px', background: 'transparent', border: 'none', color: section === 'data-api' ? '#667eea' : '#ccc', cursor: 'pointer', textAlign: 'left', fontSize: '15px' }}>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          Doc Data
+        </button>
+
         <p style={{ color: '#888', fontSize: '12px', margin: '15px 0 5px', textTransform: 'uppercase', fontWeight: 'bold' }}>Ressources</p>
         <button onClick={() => { setSection('docs'); setMenuOuvert(false); }} style={{ display: 'flex', alignItems: 'center', gap: '10px', width: '100%', padding: '14px', marginBottom: '8px', background: 'transparent', border: 'none', color: section === 'docs' ? '#667eea' : '#ccc', cursor: 'pointer', textAlign: 'left', fontSize: '15px' }}>
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
@@ -210,6 +223,10 @@ export default function ConsoleDashboard({ token, onLogout }: { token: string, o
                   <div style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid #2a2a3e', borderRadius: '12px', padding: '20px' }}>
                     <p style={{ color: '#888', fontSize: '13px', marginBottom: '5px' }}>Cles IA</p>
                     <p style={{ color: '#fff', fontSize: '24px', fontWeight: 700, margin: 0 }}>{clesIa.length} <span style={{ color: '#666', fontSize: '14px', fontWeight: 400 }}>/ 5</span></p>
+                  </div>
+                  <div style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid #2a2a3e', borderRadius: '12px', padding: '20px' }}>
+                    <p style={{ color: '#888', fontSize: '13px', marginBottom: '5px' }}>Cles Data</p>
+                    <p style={{ color: '#fff', fontSize: '24px', fontWeight: 700, margin: 0 }}>{clesData.length} <span style={{ color: '#666', fontSize: '14px', fontWeight: 400 }}>/ 5</span></p>
                   </div>
                 </div>
 
@@ -266,15 +283,41 @@ export default function ConsoleDashboard({ token, onLogout }: { token: string, o
                     <div style={{ height: '100%', width: `${(stats.ia.requetes_jour / stats.ia.limite_jour) * 100}%`, background: 'linear-gradient(90deg, #764ba2, #667eea)', borderRadius: '5px' }} />
                   </div>
                 </div>
+
+                {/* Carte API Terminal (Data) */}
+                <div style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid #2a2a3e', borderRadius: '16px', padding: '25px', marginBottom: '20px' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '20px' }}>
+                    <div style={{ width: '40px', height: '40px', borderRadius: '10px', background: 'rgba(56,189,248,0.15)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" strokeWidth="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+                    </div>
+                    <h3 style={{ color: '#fff', fontSize: '18px', margin: 0 }}>API Terminal — Données</h3>
+                  </div>
+
+                  <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px' }}>
+                    <span style={{ color: '#aaa', fontSize: '14px' }}>Requêtes (heure)</span>
+                    <span style={{ color: '#38bdf8', fontSize: '14px', fontWeight: 700 }}>{stats.data ? Math.round((stats.data.requetes_heure / stats.data.limite_heure) * 100) : 0}%</span>
+                  </div>
+                  <div style={{ height: '10px', background: '#1a1a2e', borderRadius: '5px', overflow: 'hidden', marginBottom: '20px' }}>
+                    <div style={{ height: '100%', width: `${stats.data ? (stats.data.requetes_heure / stats.data.limite_heure) * 100 : 0}%`, background: 'linear-gradient(90deg, #38bdf8, #667eea)', borderRadius: '5px' }} />
+                  </div>
+
+                  <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px' }}>
+                    <span style={{ color: '#aaa', fontSize: '14px' }}>Requêtes (jour)</span>
+                    <span style={{ color: '#38bdf8', fontSize: '14px', fontWeight: 700 }}>{stats.data ? Math.round((stats.data.requetes_jour / stats.data.limite_jour) * 100) : 0}%</span>
+                  </div>
+                  <div style={{ height: '10px', background: '#1a1a2e', borderRadius: '5px', overflow: 'hidden' }}>
+                    <div style={{ height: '100%', width: `${stats.data ? (stats.data.requetes_jour / stats.data.limite_jour) * 100 : 0}%`, background: 'linear-gradient(90deg, #38bdf8, #667eea)', borderRadius: '5px' }} />
+                  </div>
+                </div>
               </>
             )}
           </>
         )}
 
-        {(section === 'social-cles' || section === 'ia-cles') && (
+        {(section === 'social-cles' || section === 'ia-cles' || section === 'data-cles') && (
           <>
-            <h2 style={{ color: '#fff', fontSize: '28px', marginBottom: '10px' }}>{section === 'social-cles' ? 'Clés API Social' : 'Clés API IA'}</h2>
-            <p style={{ color: '#888', fontSize: '15px', marginBottom: '30px' }}>{section === 'social-cles' ? 'Gérez vos accès pour publier automatiquement.' : 'Gérez vos accès pour utiliser VOKYVO AI.'}</p>
+            <h2 style={{ color: '#fff', fontSize: '28px', marginBottom: '10px' }}>{section === 'social-cles' ? 'Clés API Social' : (section === 'data-cles' ? 'Clés API Data' : 'Clés API IA')}</h2>
+            <p style={{ color: '#888', fontSize: '15px', marginBottom: '30px' }}>{section === 'social-cles' ? 'Gérez vos accès pour publier automatiquement.' : (section === 'data-cles' ? 'Gérez vos accès pour consommer les données Terminal (COT, Retail, Fear&Greed, candles, quotes).' : 'Gérez vos accès pour utiliser VOKYVO AI.')}</p>
             {loading ? (
               <>
                 {[1, 2, 3].map((i) => (
@@ -287,11 +330,11 @@ export default function ConsoleDashboard({ token, onLogout }: { token: string, o
                   </div>
                 ))}
               </>
-            ) : (section === 'social-cles' ? clesSocial : clesIa).length === 0 ? (
+            ) : (section === 'social-cles' ? clesSocial : (section === 'data-cles' ? clesData : clesIa)).length === 0 ? (
               <div style={{ background: 'rgba(255,255,255,0.02)', border: '1px dashed #2a2a3e', borderRadius: '12px', padding: '40px', textAlign: 'center' }}>
                 <p style={{ color: '#555', fontStyle: 'italic', margin: 0 }}>Aucune clé pour le moment.</p>
               </div>
-            ) : (section === 'social-cles' ? clesSocial : clesIa).map((k) => (
+            ) : (section === 'social-cles' ? clesSocial : (section === 'data-cles' ? clesData : clesIa)).map((k) => (
               <div key={k.id} style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid #2a2a3e', borderRadius: '12px', padding: '20px', marginBottom: '12px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                 <div>
                   <div style={{ color: '#fff', fontWeight: 600, fontSize: '16px', marginBottom: '4px' }}>{k.nom}</div>
@@ -314,6 +357,34 @@ export default function ConsoleDashboard({ token, onLogout }: { token: string, o
   -H "Authorization: Bearer VOTRE_CLE" \\
   -d '{"texte": "Mon post automatique !"}'`}
             </pre>
+          </>
+        )}
+
+        {section === 'data-api' && (
+          <>
+            <h2 style={{ color: '#fff', fontSize: '28px', marginBottom: '10px' }}>API Terminal — Données de marché</h2>
+            <p style={{ color: '#888', fontSize: '15px', marginBottom: '30px' }}>Consommez les données prêtes du Terminal VOKYVO : COT institutionnel, Retail (Myfxbook), Fear &amp; Greed, bougies (candles), cotations Forex.</p>
+
+            <h3 style={{ color: '#fff', fontSize: '18px', marginBottom: '10px' }}>Endpoints disponibles</h3>
+            <div style={{ background: 'rgba(0,0,0,0.4)', border: '1px solid #2a2a3e', borderRadius: '12px', padding: '20px', marginBottom: '20px', fontFamily: 'monospace', fontSize: '14px', color: '#ccc' }}>
+              <div style={{ marginBottom: '8px' }}><span style={{ color: '#667eea' }}>GET</span> https://api.vokyvo.com/api/terminal/cot</div>
+              <div style={{ marginBottom: '8px' }}><span style={{ color: '#667eea' }}>GET</span> https://api.vokyvo.com/api/terminal/retail</div>
+              <div style={{ marginBottom: '8px' }}><span style={{ color: '#667eea' }}>GET</span> https://api.vokyvo.com/api/terminal/fear-greed</div>
+              <div style={{ marginBottom: '8px' }}><span style={{ color: '#667eea' }}>GET</span> https://api.vokyvo.com/api/terminal/candles?symbol=XAUUSD&amp;timeframe=H1&amp;count=100</div>
+              <div style={{ marginBottom: '8px' }}><span style={{ color: '#667eea' }}>GET</span> https://api.vokyvo.com/api/terminal/quotes/forex</div>
+              <div style={{ marginBottom: '8px' }}><span style={{ color: '#667eea' }}>GET</span> https://api.vokyvo.com/api/terminal/instruments</div>
+              <div style={{ marginBottom: '8px' }}><span style={{ color: '#667eea' }}>GET</span> https://api.vokyvo.com/api/terminal/news</div>
+              <div><span style={{ color: '#667eea' }}>GET</span> https://api.vokyvo.com/api/terminal/calendar</div>
+            </div>
+
+            <h3 style={{ color: '#fff', fontSize: '18px', marginBottom: '10px' }}>Exemple curl</h3>
+            <pre style={{ background: 'rgba(0,0,0,0.4)', border: '1px solid #2a2a3e', borderRadius: '12px', padding: '20px', fontSize: '14px', overflowX: 'auto', color: '#ccc', fontFamily: 'monospace' }}>
+{`curl https://api.vokyvo.com/api/terminal/cot \\
+  -H "Authorization: Bearer VOTRE_CLE_DATA"`}
+            </pre>
+
+            <h3 style={{ color: '#fff', fontSize: '18px', marginBottom: '10px' }}>Limites</h3>
+            <p style={{ color: '#888', fontSize: '14px', marginBottom: '20px' }}>12 requêtes / heure et 24 requêtes / jour par compte. La clé commence par <code style={{ color: '#667eea' }}>vkd_</code>.</p>
           </>
         )}
 
