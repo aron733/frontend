@@ -2,10 +2,8 @@ import { useState, useEffect } from 'react';
 import axios from 'axios';
 import { Capacitor } from '@capacitor/core';
 import { Browser } from '@capacitor/browser';
-import pkg from '../../package.json';
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://127.0.0.1:8000/api';
-const VERSION = pkg.version;
 
 function Landing({ onLogin }: { onLogin: (data: any) => void }) {
   const [mode, setMode] = useState<'inscription' | 'connexion'>('connexion');
@@ -37,7 +35,6 @@ function Landing({ onLogin }: { onLogin: (data: any) => void }) {
   const [indicatif, setIndicatif] = useState('+226');
   const [cookiesAcceptes, setCookiesAcceptes] = useState(localStorage.getItem('cookies_acceptes') === 'true');
   const [modalRefus, setModalRefus] = useState(false);
-  const estDansAPK = navigator.userAgent.includes('wv') || navigator.userAgent.includes('Capacitor');
   const [banRaison, setBanRaison] = useState<string | null>(() => {
     const r = localStorage.getItem('ban_raison');
     if (r) {
@@ -787,146 +784,318 @@ function Landing({ onLogin }: { onLogin: (data: any) => void }) {
 
   return (
     <>
-    <div style={styles.container}>
-      <div style={styles.card}>
-        <h1 style={styles.logo}>VOKYVO</h1>
-        <p style={styles.subtitle}>Built in Ouagadougou for everyone everywhere.</p>
+    <style>{`
+      .vk-landing * { box-sizing: border-box; }
+      .vk-landing { min-height: 100dvh; background: #0a0a0f; color: #e8e8f0; }
+      .vk-landing nav { position: fixed; top: 0; left: 0; right: 0; z-index: 100; padding: 14px 24px; display: flex; align-items: center; justify-content: space-between; background: rgba(10,10,15,0.85); backdrop-filter: blur(12px); border-bottom: 1px solid #1e1e30; }
+      .vk-landing nav .logo { font-weight: 800; letter-spacing: 3px; font-size: 15px; color: #fff; }
+      .vk-landing nav .links { display: flex; gap: 24px; font-size: 14px; color: #8a8a9e; }
+      .vk-landing nav .links a:hover { color: #fff; }
+      .vk-landing nav .cta { padding: 8px 20px; background: linear-gradient(90deg, #667eea, #764ba2); border-radius: 8px; font-weight: 700; font-size: 14px; color: #fff; border: none; cursor: pointer; }
+      @media (max-width: 768px) { .vk-landing nav .links { display: none; } }
+      .vk-hero { position: relative; min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 120px 24px 80px; text-align: center; overflow: hidden; }
+      .vk-hero::before { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 0%, rgba(102,126,234,0.18), transparent 60%), radial-gradient(ellipse at 80% 80%, rgba(118,75,162,0.12), transparent 50%); pointer-events: none; }
+      .vk-hero > * { position: relative; }
+      .vk-badge { display: inline-block; padding: 6px 14px; background: rgba(38,166,154,0.12); border: 1px solid rgba(38,166,154,0.4); border-radius: 999px; font-size: 12px; color: #26a69a; font-weight: 600; margin-bottom: 24px; }
+      .vk-hero h1 { font-size: clamp(36px, 6vw, 68px); line-height: 1.08; font-weight: 800; max-width: 900px; background: linear-gradient(180deg, #fff 40%, #8b9eff); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 24px; }
+      .vk-hero p { font-size: clamp(16px, 2vw, 20px); color: #8a8a9e; max-width: 620px; margin: 0 auto 40px; }
+      .vk-hero .actions { display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; }
+      .vk-btn-primary { padding: 16px 36px; background: linear-gradient(90deg, #667eea, #764ba2); border-radius: 12px; font-weight: 700; font-size: 16px; color: #fff; border: none; cursor: pointer; transition: transform .15s, box-shadow .15s; display: inline-block; }
+      .vk-btn-primary:hover { transform: translateY(-2px); box-shadow: 0 16px 40px rgba(102,126,234,0.4); }
+      .vk-btn-secondary { padding: 16px 36px; background: transparent; border: 1px solid #1e1e30; border-radius: 12px; font-weight: 600; font-size: 16px; color: #e8e8f0; cursor: pointer; transition: background .15s; }
+      .vk-btn-secondary:hover { background: #111120; }
+      .vk-mockup { margin: 64px auto 0; max-width: 900px; width: 100%; border-radius: 16px; border: 1px solid #1e1e30; background: #111120; overflow: hidden; box-shadow: 0 30px 80px rgba(0,0,0,0.6); }
+      .vk-mockup-bar { display: flex; align-items: center; gap: 8px; padding: 10px 16px; background: #0d0d17; border-bottom: 1px solid #1e1e30; }
+      .vk-dot { width: 10px; height: 10px; border-radius: 50%; }
+      .vk-mockup-body { display: grid; grid-template-columns: 1fr 260px; min-height: 320px; }
+      .vk-chat { padding: 20px; display: flex; flex-direction: column; gap: 10px; }
+      .vk-bubble { padding: 10px 14px; border-radius: 14px; max-width: 78%; font-size: 13px; line-height: 1.5; }
+      .vk-bubble.them { background: #1a1a2e; color: #e8e8f0; align-self: flex-start; border-bottom-left-radius: 4px; }
+      .vk-bubble.me { background: linear-gradient(135deg, #667eea, #764ba2); color: #fff; align-self: flex-end; border-bottom-right-radius: 4px; }
+      .vk-side { border-left: 1px solid #1e1e30; padding: 16px; font-size: 12px; }
+      .vk-side h4 { font-size: 11px; text-transform: uppercase; letter-spacing: 1px; color: #8a8a9e; margin-bottom: 10px; }
+      .vk-side-row { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid #1e1e30; }
+      .vk-side-row:last-child { border-bottom: none; }
+      @media (max-width: 768px) { .vk-mockup-body { grid-template-columns: 1fr; } .vk-side { display: none; } }
+      .vk-section { padding: 100px 24px; max-width: 1100px; margin: 0 auto; }
+      .vk-section h2 { font-size: clamp(28px, 4vw, 44px); font-weight: 800; text-align: center; margin-bottom: 16px; }
+      .vk-section .sub { text-align: center; color: #8a8a9e; max-width: 600px; margin: 0 auto 56px; font-size: 17px; }
+      .vk-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 20px; }
+      .vk-card { background: #111120; border: 1px solid #1e1e30; border-radius: 16px; padding: 28px; transition: transform .2s, border-color .2s; }
+      .vk-card:hover { transform: translateY(-4px); border-color: #667eea; }
+      .vk-card .icon { width: 44px; height: 44px; border-radius: 10px; background: rgba(102,126,234,0.15); display: flex; align-items: center; justify-content: center; font-size: 22px; margin-bottom: 16px; }
+      .vk-card h3 { font-size: 18px; font-weight: 700; margin-bottom: 8px; }
+      .vk-card p { color: #8a8a9e; font-size: 14px; }
+      .vk-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 20px; text-align: center; margin-top: 40px; }
+      .vk-stat .num { font-size: 40px; font-weight: 800; background: linear-gradient(90deg, #fff, #8b9eff); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+      .vk-stat .lbl { color: #8a8a9e; font-size: 14px; margin-top: 4px; }
+      .vk-cta-final { text-align: center; padding: 100px 24px; background: radial-gradient(ellipse at 50% 50%, rgba(102,126,234,0.12), transparent 60%); }
+      .vk-cta-final h2 { font-size: clamp(28px, 4vw, 44px); font-weight: 800; margin-bottom: 16px; }
+      .vk-cta-final p { color: #8a8a9e; max-width: 520px; margin: 0 auto 32px; font-size: 17px; }
+      .vk-footer { border-top: 1px solid #1e1e30; padding: 40px 24px; text-align: center; color: #8a8a9e; font-size: 13px; }
+      .vk-footer a { color: #667eea; text-decoration: none; }
+      @media (max-width: 600px) {
+        .vk-hero { padding: 100px 16px 60px; }
+        .vk-section { padding: 60px 16px; }
+        .vk-cta-final { padding: 60px 16px; }
+      }
+    `}</style>
+    <div className="vk-landing">
+      <nav>
+        <div className="logo">VOKYVO</div>
+        <div className="links">
+          <a href="#features">Fonctionnalités</a>
+          <a href="#stats">Chiffres</a>
+          <a href="https://vokyvo.com/a-propos">À propos</a>
+        </div>
+        <button className="cta" onClick={() => {
+          setMode('connexion'); setErreur(''); setMessage('');
+          document.getElementById('vk-connexion')?.scrollIntoView({ behavior: 'smooth' });
+        }}>Se connecter</button>
+      </nav>
 
-        <div style={styles.switchContainer}>
-          <button
-            onClick={() => { setMode('connexion'); setErreur(''); setMessage(''); }}
-            style={{ ...styles.switchButton, background: mode === 'connexion' ? '#667eea' : 'transparent', color: mode === 'connexion' ? 'white' : '#aaa' }}
-          >
-            Connexion
-          </button>
-          <button
-            onClick={() => { setMode('inscription'); setErreur(''); setMessage(''); }}
-            style={{ ...styles.switchButton, background: mode === 'inscription' ? '#667eea' : 'transparent', color: mode === 'inscription' ? 'white' : '#aaa' }}
-          >
-            Inscription
-          </button>
+      <section className="vk-hero">
+        <span className="vk-badge">● Gratuit · Pensé pour l'Afrique de l'Ouest</span>
+        <h1>La communication<br />intelligente, enfin pour nous</h1>
+        <p>Messagerie temps réel, visioconférence, assistant IA, cours intelligents et actualités — réunis dans une seule super-app. Née à Ouagadougou, pensée pour l'Afrique de l'Ouest.</p>
+        <div className="actions">
+          <button className="vk-btn-primary" onClick={() => {
+            setMode('inscription'); setErreur(''); setMessage('');
+            document.getElementById('vk-connexion')?.scrollIntoView({ behavior: 'smooth' });
+          }}>Créer mon compte</button>
+          <button className="vk-btn-secondary" onClick={() => {
+            setMode('connexion'); setErreur(''); setMessage('');
+            document.getElementById('vk-connexion')?.scrollIntoView({ behavior: 'smooth' });
+          }}>J'ai déjà un compte</button>
         </div>
 
-        <button 
-          onClick={async () => {
-            if (googleLoading) return;
-            setGoogleLoading(true);
-            const url = 'https://api.vokyvo.com/oauth/google/';
-            if (Capacitor.isNativePlatform()) {
-              await Browser.open({ url });
-            } else {
-              window.location.href = url;
-            }
-          }}
-          disabled={googleLoading}
-          style={{ ...styles.googleBtn, opacity: googleLoading ? 0.6 : 1, cursor: googleLoading ? 'wait' : 'pointer' }}
-        >
-          {googleLoading ? (
-            <span style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}>
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#333" strokeWidth="2.5" strokeLinecap="round">
-                <circle cx="12" cy="12" r="10" strokeOpacity="0.3"/>
-                <path d="M12 2a10 10 0 0 1 10 10" style={{ animation: 'spin 0.8s linear infinite', transformOrigin: 'center' }}/>
-              </svg>
-              Connexion...
-            </span>
-          ) : (
-            <>
-              <svg width="20" height="20" viewBox="0 0 24 24">
-                <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
-                <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
-                <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
-                <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
-              </svg>
-              {mode === 'inscription' ? "S'inscrire avec Google" : 'Continuer avec Google'}
-            </>
-          )}
-        </button>
-
-        <div style={{ display: 'flex', alignItems: 'center', gap: '10px', margin: '15px 0' }}>
-          <div style={{ flex: 1, height: '1px', background: '#2a2a3e' }} />
-          <span style={{ color: '#666', fontSize: '12px' }}>ou</span>
-          <div style={{ flex: 1, height: '1px', background: '#2a2a3e' }} />
-        </div>
-
-        <form onSubmit={handleSubmit} style={styles.form}>
-          {mode === 'inscription' ? (
-            <>
-              <input type="text" name="nom" placeholder="Nom" onChange={handleChange} required style={styles.input} />
-              <input type="text" name="prenom" placeholder="Prénom" onChange={handleChange} required style={styles.input} />
-              <input type="number" name="age" placeholder="Âge" onChange={handleChange} required style={styles.input} />
-              <select name="sexe" onChange={handleChange} required style={styles.input}>
-                <option value="M">Masculin</option>
-                <option value="F">Féminin</option>
-                <option value="A">Autre</option>
-              </select>
-              <div style={{ display: 'flex', gap: '8px' }}>
-              <select 
-                value={indicatif} 
-                onChange={(e) => {
-                  const paysTrouve = indicatifs.find(i => i.code === e.target.value);
-                  changerIndicatif(e.target.value, paysTrouve?.pays || '');
-                }}
-                style={{ ...styles.input, width: '110px', flexShrink: 0 }}
-              >
-                {indicatifs.map((ind) => (
-                  <option key={ind.code} value={ind.code}>{ind.drapeau} {ind.code}</option>
-                ))}
-              </select>
-              <input 
-                type="text" 
-                name="numero" 
-                placeholder={genererPlaceholder(indicatif)} 
-                value={form.numero}
-                onChange={(e) => setForm({ ...form, numero: formaterNumero(e.target.value, indicatif) })}
-                required 
-                style={styles.input}
-              />
+        <div className="vk-mockup">
+          <div className="vk-mockup-bar">
+            <span className="vk-dot" style={{ background: '#ef5350' }}></span>
+            <span className="vk-dot" style={{ background: '#ffd700' }}></span>
+            <span className="vk-dot" style={{ background: '#26a69a' }}></span>
+            <span style={{ marginLeft: '12px', color: '#8a8a9e', fontSize: '12px' }}>vokyvo.com</span>
+          </div>
+          <div className="vk-mockup-body">
+            <div className="vk-chat">
+              <div className="vk-bubble them">Salut ! Tu as vu le dernier cours sur l'IA ?</div>
+              <div className="vk-bubble me">Oui, je l'ai suivi avec VOKYVO AI, c'était clair 🙌</div>
+              <div className="vk-bubble them">On se fait un appel visio ce soir ?</div>
+              <div className="vk-bubble me">Ça marche, je crée le groupe 🎥</div>
             </div>
-              <input type="email" name="email" placeholder="Email" onChange={handleChange} required style={styles.input} />
+            <div className="vk-side">
+              <h4>VOKYVO AI</h4>
+              <div className="vk-side-row"><span>Questions</span><span style={{ color: '#26a69a' }}>+12</span></div>
+              <div className="vk-side-row"><span>Cours</span><span>3</span></div>
+              <div className="vk-side-row"><span>News</span><span>5</span></div>
+              <h4 style={{ marginTop: '14px' }}>Groupes</h4>
+              <div className="vk-side-row"><span>Famille</span><span>8</span></div>
+              <div className="vk-side-row"><span>Classe</span><span>24</span></div>
+            </div>
+          </div>
+        </div>
+      </section>
 
-              <input type="password" name="password" placeholder="Mot de passe" onChange={handleChange} required style={styles.input} />
+      <section className="vk-section" id="features">
+        <h2>Tout dans une seule app</h2>
+        <p className="sub">Ce que vous faites habituellement dans cinq applications, VOKYVO le réunit dans une seule — gratuite, sécurisée et pensée pour l'Afrique de l'Ouest.</p>
+        <div className="vk-grid">
+          <div className="vk-card">
+            <div className="icon">💬</div>
+            <h3>Messagerie temps réel</h3>
+            <p>Discutez avec vos proches, créez des groupes, partagez photos et vocaux — instantanément.</p>
+          </div>
+          <div className="vk-card">
+            <div className="icon">🎥</div>
+            <h3>Appels vidéo</h3>
+            <p>Visioconférences et appels audio, seule ou en groupe, directement depuis l'application.</p>
+          </div>
+          <div className="vk-card">
+            <div className="icon">🤖</div>
+            <h3>VOKYVO AI</h3>
+            <p>Posez vos questions à une intelligence artificielle, générez du contenu, apprenez plus vite.</p>
+          </div>
+          <div className="vk-card">
+            <div className="icon">📚</div>
+            <h3>Cours intelligents</h3>
+            <p>Révisez vos cours, suivez votre progression et accédez à des contenus adaptés à votre niveau.</p>
+          </div>
+          <div className="vk-card">
+            <div className="icon">📰</div>
+            <h3>Actualités</h3>
+            <p>Restez informé : news locales, régionales et internationales, dans une seule section.</p>
+          </div>
+          <div className="vk-card">
+            <div className="icon">🔒</div>
+            <h3>Sécurité & confidentialité</h3>
+            <p>Vos données sont chiffrées. Pas de revente, pas de pistage publicitaire. Vous décidez.</p>
+          </div>
+        </div>
+      </section>
 
-              <button type="submit" disabled={loading} style={styles.submitButton}>
-                {loading ? (
-                  <span style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}>
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2.5" strokeLinecap="round">
-                      <circle cx="12" cy="12" r="10" strokeOpacity="0.3"/>
-                      <path d="M12 2a10 10 0 0 1 10 10" style={{ animation: 'spin 0.8s linear infinite', transformOrigin: 'center' }}/>
-                    </svg>
-                    Inscription...
-                  </span>
-                ) : "S'inscrire"}
-              </button>
-            </>
-          ) : (
-            <>
-              <input type="email" name="email" placeholder="Email" value={form.email} onChange={handleChange} required style={styles.input} />
-              <input type="password" name="password" placeholder="Mot de passe" value={form.password} onChange={handleChange} required style={styles.input} />
-              <button type="submit" disabled={loading} style={styles.submitButton}>
-                {loading ? (
-                  <span style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}>
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2.5" strokeLinecap="round">
-                      <circle cx="12" cy="12" r="10" strokeOpacity="0.3"/>
-                      <path d="M12 2a10 10 0 0 1 10 10" style={{ animation: 'spin 0.8s linear infinite', transformOrigin: 'center' }}/>
-                    </svg>
-                    Connexion...
-                  </span>
-                ) : 'Se connecter'}
-              </button>
-              <a
-                href="#"
-                onClick={(e) => { e.preventDefault(); setModeForgot('email'); setForgotEmail(form.email); setErreur(''); setMessage(''); }}
-                style={{ color: '#667eea', fontSize: '13px', textAlign: 'center', marginTop: '12px', textDecoration: 'none', display: 'block' }}
-              >
-                Mot de passe oublié ?
-              </a>
-            </>
-          )}
-        </form>
+      <section className="vk-section" id="stats">
+        <h2>Des chiffres simples</h2>
+        <p className="sub">Pas de blabla. Voilà ce que VOKYVO fait, concrètement.</p>
+        <div className="vk-stats">
+          <div className="vk-stat"><div className="num">1</div><div className="lbl">application</div></div>
+          <div className="vk-stat"><div className="num">100%</div><div className="lbl">gratuite</div></div>
+          <div className="vk-stat"><div className="num">24/7</div><div className="lbl">temps réel</div></div>
+          <div className="vk-stat"><div className="num">BF</div><div className="lbl">née à Ouagadougou</div></div>
+        </div>
+      </section>
 
-        {message && <p style={styles.success}>{message}</p>}
-        {erreur && <p style={styles.error}>{erreur}</p>}
-      </div>
+      <section className="vk-section" id="vk-connexion" style={{ maxWidth: 460 }}>
+        <h2>Rejoindre VOKYVO</h2>
+        <p className="sub">Connectez-vous ou créez votre compte en quelques secondes.</p>
+
+        <div style={{ ...styles.card, margin: '0 auto', maxWidth: '100%' }}>
+          <div style={styles.switchContainer}>
+            <button
+              onClick={() => { setMode('connexion'); setErreur(''); setMessage(''); }}
+              style={{ ...styles.switchButton, background: mode === 'connexion' ? '#667eea' : 'transparent', color: mode === 'connexion' ? 'white' : '#aaa' }}
+            >
+              Connexion
+            </button>
+            <button
+              onClick={() => { setMode('inscription'); setErreur(''); setMessage(''); }}
+              style={{ ...styles.switchButton, background: mode === 'inscription' ? '#667eea' : 'transparent', color: mode === 'inscription' ? 'white' : '#aaa' }}
+            >
+              Inscription
+            </button>
+          </div>
+
+          <button
+            onClick={async () => {
+              if (googleLoading) return;
+              setGoogleLoading(true);
+              const url = 'https://api.vokyvo.com/oauth/google/';
+              if (Capacitor.isNativePlatform()) {
+                await Browser.open({ url });
+              } else {
+                window.location.href = url;
+              }
+            }}
+            disabled={googleLoading}
+            style={{ ...styles.googleBtn, opacity: googleLoading ? 0.6 : 1, cursor: googleLoading ? 'wait' : 'pointer' }}
+          >
+            {googleLoading ? (
+              <span style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#333" strokeWidth="2.5" strokeLinecap="round">
+                  <circle cx="12" cy="12" r="10" strokeOpacity="0.3"/>
+                  <path d="M12 2a10 10 0 0 1 10 10" style={{ animation: 'spin 0.8s linear infinite', transformOrigin: 'center' }}/>
+                </svg>
+                Connexion...
+              </span>
+            ) : (
+              <>
+                <svg width="20" height="20" viewBox="0 0 24 24">
+                  <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+                  <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+                  <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
+                  <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
+                </svg>
+                {mode === 'inscription' ? "S'inscrire avec Google" : 'Continuer avec Google'}
+              </>
+            )}
+          </button>
+
+          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', margin: '15px 0' }}>
+            <div style={{ flex: 1, height: '1px', background: '#2a2a3e' }} />
+            <span style={{ color: '#666', fontSize: '12px' }}>ou</span>
+            <div style={{ flex: 1, height: '1px', background: '#2a2a3e' }} />
+          </div>
+
+          <form onSubmit={handleSubmit} style={styles.form}>
+            {mode === 'inscription' ? (
+              <>
+                <input type="text" name="nom" placeholder="Nom" onChange={handleChange} required style={styles.input} />
+                <input type="text" name="prenom" placeholder="Prénom" onChange={handleChange} required style={styles.input} />
+                <input type="number" name="age" placeholder="Âge" onChange={handleChange} required style={styles.input} />
+                <select name="sexe" onChange={handleChange} required style={styles.input}>
+                  <option value="M">Masculin</option>
+                  <option value="F">Féminin</option>
+                  <option value="A">Autre</option>
+                </select>
+                <div style={{ display: 'flex', gap: '8px' }}>
+                  <select
+                    value={indicatif}
+                    onChange={(e) => {
+                      const paysTrouve = indicatifs.find(i => i.code === e.target.value);
+                      changerIndicatif(e.target.value, paysTrouve?.pays || '');
+                    }}
+                    style={{ ...styles.input, width: '110px', flexShrink: 0 }}
+                  >
+                    {indicatifs.map((ind) => (
+                      <option key={ind.code + ind.pays} value={ind.code}>{ind.drapeau} {ind.code}</option>
+                    ))}
+                  </select>
+                  <input
+                    type="text"
+                    name="numero"
+                    placeholder={genererPlaceholder(indicatif)}
+                    value={form.numero}
+                    onChange={(e) => setForm({ ...form, numero: formaterNumero(e.target.value, indicatif) })}
+                    required
+                    style={styles.input}
+                  />
+                </div>
+                <input type="email" name="email" placeholder="Email" onChange={handleChange} required style={styles.input} />
+                <input type="password" name="password" placeholder="Mot de passe" onChange={handleChange} required style={styles.input} />
+                <button type="submit" disabled={loading} style={styles.submitButton}>
+                  {loading ? (
+                    <span style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}>
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2.5" strokeLinecap="round">
+                        <circle cx="12" cy="12" r="10" strokeOpacity="0.3"/>
+                        <path d="M12 2a10 10 0 0 1 10 10" style={{ animation: 'spin 0.8s linear infinite', transformOrigin: 'center' }}/>
+                      </svg>
+                      Inscription...
+                    </span>
+                  ) : "S'inscrire"}
+                </button>
+              </>
+            ) : (
+              <>
+                <input type="email" name="email" placeholder="Email" value={form.email} onChange={handleChange} required style={styles.input} />
+                <input type="password" name="password" placeholder="Mot de passe" value={form.password} onChange={handleChange} required style={styles.input} />
+                <button type="submit" disabled={loading} style={styles.submitButton}>
+                  {loading ? (
+                    <span style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}>
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2.5" strokeLinecap="round">
+                        <circle cx="12" cy="12" r="10" strokeOpacity="0.3"/>
+                        <path d="M12 2a10 10 0 0 1 10 10" style={{ animation: 'spin 0.8s linear infinite', transformOrigin: 'center' }}/>
+                      </svg>
+                      Connexion...
+                    </span>
+                  ) : 'Se connecter'}
+                </button>
+                <a
+                  href="#"
+                  onClick={(e) => { e.preventDefault(); setModeForgot('email'); setForgotEmail(form.email); setErreur(''); setMessage(''); }}
+                  style={{ color: '#667eea', fontSize: '13px', textAlign: 'center', marginTop: '12px', textDecoration: 'none', display: 'block' }}
+                >
+                  Mot de passe oublié ?
+                </a>
+              </>
+            )}
+          </form>
+
+          {message && <p style={styles.success}>{message}</p>}
+          {erreur && <p style={styles.error}>{erreur}</p>}
+        </div>
+      </section>
+
+      <section className="vk-cta-final">
+        <h2>Prêt à rejoindre VOKYVO ?</h2>
+        <p>Créez votre compte gratuitement et retrouvez vos conversations, vos cours et votre assistant IA sur tous vos appareils.</p>
+        <button className="vk-btn-primary" onClick={() => {
+          setMode('inscription'); setErreur(''); setMessage('');
+          document.getElementById('vk-connexion')?.scrollIntoView({ behavior: 'smooth' });
+        }}>Créer mon compte</button>
+      </section>
+
+      <footer className="vk-footer">
+        © 2027 VOKYVO LABS — Ouagadougou, Burkina Faso · <a href="https://vokyvo.com">vokyvo.com</a>
+      </footer>
 
       {/* Bandeau cookies RGPD */}
       {!cookiesAcceptes && (
@@ -969,28 +1138,11 @@ function Landing({ onLogin }: { onLogin: (data: any) => void }) {
         </div>
       )}
 
-      {/* Modal de confirmation de refus */}
       {modalRefus && (
         <div style={styles.cookieOverlay} onClick={() => setModalRefus(false)}>
-          <div
-            onClick={(e) => e.stopPropagation()}
-            style={{
-              background: '#1a1a2e',
-              border: '1px solid #2a2a3e',
-              borderRadius: '16px',
-              padding: '24px',
-              maxWidth: '400px',
-              width: '100%',
-              boxShadow: '0 20px 60px rgba(0,0,0,0.6)',
-              margin: 'auto',
-            }}
-          >
+          <div onClick={(e) => e.stopPropagation()} style={{ background: '#1a1a2e', border: '1px solid #2a2a3e', borderRadius: '16px', padding: '24px', maxWidth: '400px', width: '100%', boxShadow: '0 20px 60px rgba(0,0,0,0.6)', margin: 'auto' }}>
             <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '16px' }}>
-              <div style={{
-                width: '56px', height: '56px', borderRadius: '50%',
-                background: 'rgba(220,53,69,0.12)',
-                display: 'flex', alignItems: 'center', justifyContent: 'center',
-              }}>
+              <div style={{ width: '56px', height: '56px', borderRadius: '50%', background: 'rgba(220,53,69,0.12)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                 <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#dc3545" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                   <circle cx="12" cy="12" r="10" />
                   <line x1="12" y1="8" x2="12" y2="12" />
@@ -998,152 +1150,28 @@ function Landing({ onLogin }: { onLogin: (data: any) => void }) {
                 </svg>
               </div>
             </div>
-
             <h2 style={{ color: '#fff', fontSize: '18px', fontWeight: 700, textAlign: 'center', margin: '0 0 12px 0' }}>
               VOKYVO ne peut pas fonctionner
             </h2>
-
             <p style={{ color: '#a8a8c0', fontSize: '14px', lineHeight: 1.6, textAlign: 'center', margin: '0 0 8px 0' }}>
               Les cookies essentiels permettent de vous garder connecté, de sécuriser votre compte et d'assurer le bon fonctionnement de la messagerie.
             </p>
-
             <p style={{ color: '#a8a8c0', fontSize: '14px', lineHeight: 1.6, textAlign: 'center', margin: '0 0 20px 0' }}>
               Sans eux, VOKYVO ne peut pas s'ouvrir.
             </p>
-
             <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-              <button
-                onClick={() => setModalRefus(false)}
-                style={{
-                  padding: '13px',
-                  borderRadius: '12px',
-                  border: 'none',
-                  background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
-                  color: '#fff',
-                  fontSize: '15px',
-                  fontWeight: 600,
-                  cursor: 'pointer',
-                  fontFamily: 'inherit',
-                }}
-              >
+              <button onClick={() => setModalRefus(false)} style={{ padding: '13px', borderRadius: '12px', border: 'none', background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)', color: '#fff', fontSize: '15px', fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' }}>
                 J'accepte les cookies
               </button>
-              <button
-                onClick={confirmerRefus}
-                style={{
-                  padding: '13px',
-                  borderRadius: '12px',
-                  border: '1px solid #2a2a3e',
-                  background: 'transparent',
-                  color: '#888',
-                  fontSize: '14px',
-                  cursor: 'pointer',
-                  fontFamily: 'inherit',
-                }}
-              >
+              <button onClick={confirmerRefus} style={{ padding: '13px', borderRadius: '12px', border: '1px solid #2a2a3e', background: 'transparent', color: '#888', fontSize: '14px', cursor: 'pointer', fontFamily: 'inherit' }}>
                 Je refuse quand même
               </button>
             </div>
           </div>
         </div>
       )}
-
-      {/* Modal Conditions d'utilisation */}
-
-      {/* Modal politique de confidentialité */}
-
-      {/* Footer */}
-      <footer style={styles.footer}>
-        {!estDansAPK && (
-        <a href={`https://github.com/aron733/frontend/releases/download/v${VERSION}/vokyvo.apk`} target="_blank" style={{ ...styles.apkBtn, animation: 'apkPulse 2s ease-in-out infinite' }}>
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ animation: 'apkBell 3s ease-in-out infinite', transformOrigin: 'top center' }}>
-            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-            <polyline points="7 10 12 15 17 10" />
-            <line x1="12" y1="15" x2="12" y2="3" />
-          </svg>
-          Télécharger l'APK
-        </a>
-        )}
-        <p style={styles.footerText}>© 2026 VOKYVO LABS — propulsé par <a onClick={async (e) => { e.preventDefault(); e.stopPropagation(); const url = Capacitor.isNativePlatform() ? 'https://vokyvo.com/aron-vokouma?from=app' : 'https://vokyvo.com/aron-vokouma'; if (Capacitor.isNativePlatform()) await Browser.open({ url }); else window.location.href = url; }} style={{ color: '#667eea', textDecoration: 'none' }}>Aron VOKOUMA</a> · Tous droits réservés</p>
-        <div style={styles.footerLinks}>
-          <a onClick={async (e) => {
-            e.preventDefault();
-            e.stopPropagation();
-            const url = Capacitor.isNativePlatform() ? 'https://vokyvo.com/a-propos?from=app' : 'https://vokyvo.com/a-propos';
-            if (Capacitor.isNativePlatform()) await Browser.open({ url });
-            else window.location.href = url;
-          }} style={styles.footerLink}>À propos</a>
-          <a onClick={async (e) => {
-            e.preventDefault();
-            e.stopPropagation();
-            const url = Capacitor.isNativePlatform() ? 'https://vokyvo.com/blog?from=app' : 'https://vokyvo.com/blog';
-            if (Capacitor.isNativePlatform()) await Browser.open({ url });
-            else window.location.href = url;
-          }} style={styles.footerLink}>Blog</a>
-          <a onClick={async (e) => {
-            e.preventDefault();
-            e.stopPropagation();
-            const url = Capacitor.isNativePlatform() ? 'https://vokyvo.com/confidentialite?from=app' : 'https://vokyvo.com/confidentialite';
-            if (Capacitor.isNativePlatform()) await Browser.open({ url });
-            else window.location.href = url;
-          }} style={styles.footerLink}>Confidentialité</a>
-          <a onClick={async (e) => {
-            e.preventDefault();
-            e.stopPropagation();
-            const url = Capacitor.isNativePlatform() ? 'https://vokyvo.com/cgu?from=app' : 'https://vokyvo.com/cgu';
-            if (Capacitor.isNativePlatform()) await Browser.open({ url });
-            else window.location.href = url;
-          }} style={styles.footerLink}>Conditions</a>
-          <a onClick={async (e) => {
-            e.preventDefault();
-            e.stopPropagation();
-            const url = Capacitor.isNativePlatform() ? 'https://vokyvo.com/aron-vokouma?from=app' : 'https://vokyvo.com/aron-vokouma';
-            if (Capacitor.isNativePlatform()) await Browser.open({ url });
-            else window.location.href = url;
-          }} style={styles.footerLink}>Fondateur</a>
-        </div>
-        <a onClick={async (e) => { e.preventDefault(); e.stopPropagation(); const url = "https://status.vokyvo.com/status/vokyvo"; if (Capacitor.isNativePlatform()) await Browser.open({ url }); else window.open(url, "_blank"); }} style={styles.uptime}>
-          <svg width="10" height="10" viewBox="0 0 24 24" fill="#28a745">
-            <circle cx="12" cy="12" r="10"/>
-          </svg>
-          Status
-        </a>
-        <a href="mailto:support@vokyvo.com" style={styles.supportLink}>
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/>
-            <polyline points="22,6 12,13 2,6"/>
-          </svg>
-          support@vokyvo.com
-        </a>
-        <div style={{ display: 'flex', justifyContent: 'center', gap: '14px', marginTop: '14px' }}>
-          <a href="https://t.me/vokyvo_app" target="_blank" aria-label="Telegram" style={{ color: '#555', transition: 'color 0.2s' }}>
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
-              <path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/>
-            </svg>
-          </a>
-          <a href="https://wa.me/22606965441?text=Bonjour%2C%20je%20viens%20de%20la%20part%20de%20VOKYVO%20et%20j%27aimerais%20en%20savoir%20plus." target="_blank" aria-label="WhatsApp" style={{ color: '#555', transition: 'color 0.2s' }}>
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
-              <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/>
-            </svg>
-          </a>
-          <a href="https://www.facebook.com/profile.php?id=61594855372644" target="_blank" aria-label="Facebook" style={{ color: '#555', transition: 'color 0.2s' }}>
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
-              <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/>
-            </svg>
-          </a>
-          <a href="https://x.com/vokyvo" target="_blank" aria-label="X" style={{ color: '#555', transition: 'color 0.2s' }}>
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
-              <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
-            </svg>
-          </a>
-          <a href="https://apkpure.com/p/com.vokyvo.labs" target="_blank" aria-label="APKPure" style={{ color: '#555', transition: 'color 0.2s' }}>
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
-              <path d="M11.6 0.5L1 21h4.5L12 8.2 18.5 21H23L12.4 0.5h-.8zm-2 9.7l1.6 3.2h-3.2l1.6-3.2z"/>
-            </svg>
-          </a>
-        </div>
-      </footer>
     </div>
+
     </>
   );
 }
