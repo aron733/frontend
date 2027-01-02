@@ -156,32 +156,32 @@ export default function ConsoleLogin({ onLogin }: { onLogin: (token: string) => 
         <p className="sub">Une API simple pour automatiser vos flux, alimenter vos outils et exploiter la donnée.</p>
         <div className="csl-grid">
           <div className="csl-card">
-            <div className="icon">📱</div>
+            <div className="icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#667eea" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg></div>
             <h3>VOKYVO Social</h3>
             <p>Publiez automatiquement sur le fil VOKYVO Social depuis vos bots, journaux ou outils.</p>
           </div>
           <div className="csl-card">
-            <div className="icon">🤖</div>
+            <div className="icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#667eea" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="11" width="18" height="10" rx="2"/><circle cx="12" cy="5" r="2"/><line x1="12" y1="7" x2="12" y2="11"/><line x1="8" y1="16" x2="8.01" y2="16"/><line x1="16" y1="16" x2="16.01" y2="16"/></svg></div>
             <h3>VOKYVO AI</h3>
             <p>Appelez l'assistant IA et recevez ses réponses directement dans vos applications.</p>
           </div>
           <div className="csl-card">
-            <div className="icon">📊</div>
+            <div className="icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#667eea" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg></div>
             <h3>Données Terminal</h3>
             <p>COT, Retail, Fear &amp; Greed, candles, quotes — consommez les données du terminal en JSON.</p>
           </div>
           <div className="csl-card">
-            <div className="icon">🔑</div>
+            <div className="icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#667eea" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg></div>
             <h3>Clés révocables</h3>
             <p>Générez des clés par usage (social, ia, data). Révoquez-les à tout moment.</p>
           </div>
           <div className="csl-card">
-            <div className="icon">🛡️</div>
+            <div className="icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#667eea" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>
             <h3>Rate limit clair</h3>
             <p>Des quotas par heure et par jour, affichés dans la console. Pas de surprise.</p>
           </div>
           <div className="csl-card">
-            <div className="icon">📚</div>
+            <div className="icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#667eea" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></div>
             <h3>Exemples cURL</h3>
             <p>Des exemples prêts à copier pour chaque API. Rien de plus à installer.</p>
           </div>
