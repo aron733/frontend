@@ -1094,7 +1094,7 @@ function Landing({ onLogin }: { onLogin: (data: any) => void }) {
       </section>
 
       <footer className="vk-footer">
-        © 2027 VOKYVO LABS — Ouagadougou, Burkina Faso · <a href="https://vokyvo.com">vokyvo.com</a>
+        Built in Ouagadougou for everyone everywhere · © 2027 VOKYVO LABS · <a href="https://vokyvo.com">vokyvo.com</a>
       </footer>
 
       {/* Bandeau cookies RGPD */}
