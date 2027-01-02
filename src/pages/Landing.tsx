@@ -1095,6 +1095,13 @@ function Landing({ onLogin }: { onLogin: (data: any) => void }) {
 
       <footer className="vk-footer">
         Built in Ouagadougou for everyone everywhere · © 2027 VOKYVO LABS · <a href="https://vokyvo.com">vokyvo.com</a>
+        <div style={{ marginTop: '10px' }}>
+          <a href="https://stats.uptimerobot.com/0DXeqdPiLO" target="_blank" rel="noopener noreferrer"
+            style={{ color: '#28a745', fontSize: '12px', textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
+            <svg width="10" height="10" viewBox="0 0 24 24" fill="#28a745"><circle cx="12" cy="12" r="10"/></svg>
+            Status
+          </a>
+        </div>
       </footer>
 
       {/* Bandeau cookies RGPD */}
