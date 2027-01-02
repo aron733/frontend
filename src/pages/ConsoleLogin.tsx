@@ -33,6 +33,7 @@ export default function ConsoleLogin({ onLogin }: { onLogin: (token: string) => 
     <>
     <style>{`
       .csl * { box-sizing: border-box; }
+      .csl a { text-decoration: none; }
       .csl { min-height: 100dvh; background: #0a0a0f; color: #e8e8f0; }
       .csl nav { position: fixed; top: 0; left: 0; right: 0; z-index: 100; padding: 14px 24px; display: flex; align-items: center; justify-content: space-between; background: rgba(10,10,15,0.85); backdrop-filter: blur(12px); border-bottom: 1px solid #1e1e30; }
       .csl nav .logo { font-weight: 800; letter-spacing: 3px; font-size: 15px; color: #fff; }
@@ -237,7 +238,7 @@ curl https://api.vokyvo.com/api/terminal/cot \\
         <div className="csl-login">
           <h3>Se connecter avec VOKYVO</h3>
           <p className="hint">Utilisez votre compte VOKYVO pour accéder à la console.</p>
-          <p className="signup">Pas encore de compte ? <a href="https://vokyvo.com">Créez-le sur vokyvo.com</a></p>
+          <p className="signup">Pas encore de compte ? <a href="https://vokyvo.com" style={{ color: '#667eea', textDecoration: 'none' }}>Créez-le sur vokyvo.com</a></p>
 
           <form onSubmit={handleSubmit}>
             <div className="csl-input-wrap">
