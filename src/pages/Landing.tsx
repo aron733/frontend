@@ -789,6 +789,7 @@ function Landing({ onLogin }: { onLogin: (data: any) => void }) {
       .vk-landing { min-height: 100dvh; background: #0a0a0f; color: #e8e8f0; }
       .vk-landing nav { position: fixed; top: 0; left: 0; right: 0; z-index: 100; padding: 14px 24px; display: flex; align-items: center; justify-content: space-between; background: rgba(10,10,15,0.85); backdrop-filter: blur(12px); border-bottom: 1px solid #1e1e30; }
       .vk-landing nav .logo { font-weight: 800; letter-spacing: 3px; font-size: 15px; color: #fff; }
+      .vk-landing nav .links a { text-decoration: none; }
       .vk-landing nav .links { display: flex; gap: 24px; font-size: 14px; color: #8a8a9e; }
       .vk-landing nav .links a:hover { color: #fff; }
       .vk-landing nav .cta { padding: 8px 20px; background: linear-gradient(90deg, #667eea, #764ba2); border-radius: 8px; font-weight: 700; font-size: 14px; color: #fff; border: none; cursor: pointer; }
