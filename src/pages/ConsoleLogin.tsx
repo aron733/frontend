@@ -73,7 +73,8 @@ export default function ConsoleLogin({ onLogin }: { onLogin: (token: string) => 
           {/* Formulaire de droite */}
           <div style={{ flex: 1, minWidth: '300px', maxWidth: '400px' }}>
             <h3 style={{ color: '#fff', fontSize: '22px', marginBottom: '10px' }}>Se connecter avec VOKYVO</h3>
-            <p style={{ color: '#888', fontSize: '14px', marginBottom: '25px' }}>Utilisez votre compte VOKYVO pour accéder à la console.</p>
+            <p style={{ color: '#888', fontSize: '14px', marginBottom: '8px' }}>Utilisez votre compte VOKYVO pour accéder à la console.</p>
+            <p style={{ color: '#888', fontSize: '13px', marginBottom: '25px' }}>Pas encore de compte ? <a href="https://vokyvo.com" style={{ color: '#667eea', textDecoration: 'none' }}>Créez-le sur vokyvo.com</a></p>
             
             <form onSubmit={handleSubmit}>
               <input
