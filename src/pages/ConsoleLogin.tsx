@@ -15,7 +15,6 @@ export default function ConsoleLogin({ onLogin }: { onLogin: (token: string) => 
     try {
       const res = await axios.post(`${API_URL}/connexion/`, { email, password });
       if (res.data.access_token) {
-        // On stocke le refresh token dans le localStorage de la console
         if (res.data.refresh_token) {
           localStorage.setItem('console_refresh', res.data.refresh_token);
         }
@@ -31,154 +30,259 @@ export default function ConsoleLogin({ onLogin }: { onLogin: (token: string) => 
   };
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', background: 'linear-gradient(135deg, #0a0a0f 0%, #1a1a2e 50%, #16213e 100%)' }}>
-      
-      {/* Header */}
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '20px 40px' }}>
-        <h1 style={{ color: '#fff', fontSize: '24px', fontWeight: 900, letterSpacing: '2px', margin: 0 }}>
-          VOKYVO <span style={{ background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>API</span>
-        </h1>
-        <a href="https://vokyvo.com" style={{ color: '#888', fontSize: '14px', textDecoration: 'none' }}>Retour au site</a>
-      </div>
+    <>
+    <style>{`
+      .csl * { box-sizing: border-box; }
+      .csl { min-height: 100dvh; background: #0a0a0f; color: #e8e8f0; }
+      .csl nav { position: fixed; top: 0; left: 0; right: 0; z-index: 100; padding: 14px 24px; display: flex; align-items: center; justify-content: space-between; background: rgba(10,10,15,0.85); backdrop-filter: blur(12px); border-bottom: 1px solid #1e1e30; }
+      .csl nav .logo { font-weight: 800; letter-spacing: 3px; font-size: 15px; color: #fff; }
+      .csl nav .logo span { background: linear-gradient(135deg, #667eea, #764ba2); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+      .csl nav .links { display: flex; gap: 24px; font-size: 14px; color: #8a8a9e; }
+      .csl nav .links a { text-decoration: none; }
+      .csl nav .links a:hover { color: #fff; }
+      .csl nav .cta { padding: 8px 20px; background: linear-gradient(90deg, #667eea, #764ba2); border-radius: 8px; font-weight: 700; font-size: 14px; color: #fff; border: none; cursor: pointer; }
+      @media (max-width: 768px) { .csl nav .links { display: none; } }
+      .csl-hero { position: relative; min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 120px 24px 80px; text-align: center; overflow: hidden; }
+      .csl-hero::before { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 0%, rgba(102,126,234,0.18), transparent 60%), radial-gradient(ellipse at 80% 80%, rgba(118,75,162,0.12), transparent 50%); pointer-events: none; }
+      .csl-hero > * { position: relative; }
+      .csl-badge { display: inline-block; padding: 6px 14px; background: rgba(38,166,154,0.12); border: 1px solid rgba(38,166,154,0.4); border-radius: 999px; font-size: 12px; color: #26a69a; font-weight: 600; margin-bottom: 24px; }
+      .csl-hero h1 { font-size: clamp(36px, 6vw, 68px); line-height: 1.08; font-weight: 800; max-width: 900px; background: linear-gradient(180deg, #fff 40%, #8b9eff); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 24px; }
+      .csl-hero p { font-size: clamp(16px, 2vw, 20px); color: #8a8a9e; max-width: 620px; margin: 0 auto 40px; }
+      .csl-hero .actions { display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; }
+      .csl-btn-primary { padding: 16px 36px; background: linear-gradient(90deg, #667eea, #764ba2); border-radius: 12px; font-weight: 700; font-size: 16px; color: #fff; border: none; cursor: pointer; transition: transform .15s, box-shadow .15s; display: inline-block; }
+      .csl-btn-primary:hover { transform: translateY(-2px); box-shadow: 0 16px 40px rgba(102,126,234,0.4); }
+      .csl-btn-secondary { padding: 16px 36px; background: transparent; border: 1px solid #1e1e30; border-radius: 12px; font-weight: 600; font-size: 16px; color: #e8e8f0; cursor: pointer; transition: background .15s; }
+      .csl-btn-secondary:hover { background: #111120; }
+      .csl-mockup { margin: 64px auto 0; max-width: 900px; width: 100%; border-radius: 16px; border: 1px solid #1e1e30; background: #111120; overflow: hidden; box-shadow: 0 30px 80px rgba(0,0,0,0.6); text-align: left; }
+      .csl-mockup-bar { display: flex; align-items: center; gap: 8px; padding: 10px 16px; background: #0d0d17; border-bottom: 1px solid #1e1e30; }
+      .csl-dot { width: 10px; height: 10px; border-radius: 50%; }
+      .csl-code { padding: 20px; font-family: monospace; font-size: 13px; line-height: 1.8; color: #ccc; overflow-x: auto; }
+      .csl-code .k { color: #c084fc; }
+      .csl-code .s { color: #26a69a; }
+      .csl-code .c { color: #555; }
+      .csl-section { padding: 100px 24px; max-width: 1100px; margin: 0 auto; }
+      .csl-section h2 { font-size: clamp(28px, 4vw, 44px); font-weight: 800; text-align: center; margin-bottom: 16px; }
+      .csl-section .sub { text-align: center; color: #8a8a9e; max-width: 600px; margin: 0 auto 56px; font-size: 17px; }
+      .csl-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 20px; }
+      .csl-card { background: #111120; border: 1px solid #1e1e30; border-radius: 16px; padding: 28px; transition: transform .2s, border-color .2s; }
+      .csl-card:hover { transform: translateY(-4px); border-color: #667eea; }
+      .csl-card .icon { width: 44px; height: 44px; border-radius: 10px; background: rgba(102,126,234,0.15); display: flex; align-items: center; justify-content: center; font-size: 22px; margin-bottom: 16px; }
+      .csl-card h3 { font-size: 18px; font-weight: 700; margin-bottom: 8px; }
+      .csl-card p { color: #8a8a9e; font-size: 14px; }
+      .csl-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 20px; text-align: center; margin-top: 40px; }
+      .csl-stat .num { font-size: 40px; font-weight: 800; background: linear-gradient(90deg, #fff, #8b9eff); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+      .csl-stat .lbl { color: #8a8a9e; font-size: 14px; margin-top: 4px; }
+      .csl-steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 30px; }
+      .csl-step { text-align: center; }
+      .csl-step .num { width: 60px; height: 60px; border-radius: 50%; background: linear-gradient(135deg, #667eea, #764ba2); display: flex; align-items: center; justify-content: center; margin: 0 auto 20px; font-size: 24px; font-weight: 800; color: #fff; }
+      .csl-step h3 { color: #fff; font-size: 20px; margin-bottom: 10px; }
+      .csl-step p { color: #8a8a9e; font-size: 15px; }
+      .csl-login { max-width: 460px; margin: 0 auto; background: #111120; border: 1px solid #1e1e30; border-radius: 16px; padding: 32px; }
+      .csl-login h3 { color: #fff; font-size: 22px; margin-bottom: 8px; }
+      .csl-login .hint { color: #8a8a9e; font-size: 14px; margin-bottom: 6px; }
+      .csl-login .signup { color: #8a8a9e; font-size: 13px; margin-bottom: 22px; }
+      .csl-login .signup a { color: #667eea; text-decoration: none; }
+      .csl-login input { width: 100%; padding: 14px 16px; border-radius: 12px; border: 1px solid #2a2a3e; background: rgba(0,0,0,0.3); color: #fff; margin-bottom: 14px; outline: none; font-size: 15px; }
+      .csl-login input:focus { border-color: #667eea; }
+      .csl-login button { width: 100%; padding: 15px; border-radius: 12px; background: linear-gradient(135deg, #667eea, #764ba2); color: #fff; font-weight: 700; font-size: 16px; border: none; cursor: pointer; }
+      .csl-login button:disabled { opacity: 0.7; cursor: wait; }
+      .csl-err { color: #dc3545; text-align: center; margin-top: 14px; font-size: 14px; background: rgba(220,53,69,0.1); padding: 10px; border-radius: 8px; }
+      .csl-cta-final { text-align: center; padding: 100px 24px; background: radial-gradient(ellipse at 50% 50%, rgba(102,126,234,0.12), transparent 60%); }
+      .csl-cta-final h2 { font-size: clamp(28px, 4vw, 44px); font-weight: 800; margin-bottom: 16px; }
+      .csl-cta-final p { color: #8a8a9e; max-width: 520px; margin: 0 auto 32px; font-size: 17px; }
+      .csl-footer { border-top: 1px solid #1e1e30; padding: 40px 24px; text-align: center; color: #8a8a9e; font-size: 13px; }
+      .csl-footer a { color: #667eea; text-decoration: none; }
+      @media (max-width: 600px) {
+        .csl-hero { padding: 100px 16px 60px; }
+        .csl-section { padding: 60px 16px; }
+        .csl-cta-final { padding: 60px 16px; }
+        .csl-login { padding: 24px; }
+      }
+    `}</style>
+    <div className="csl">
+      <nav>
+        <div className="logo">VOKYVO <span>API</span></div>
+        <div className="links">
+          <a href="#fonctionnalites">Fonctionnalités</a>
+          <a href="#comment">Comment ça marche</a>
+          <a href="#exemples">Exemples</a>
+          <a href="https://vokyvo.com">VOKYVO.com</a>
+        </div>
+        <button className="cta" onClick={() => {
+          document.getElementById('csl-connexion')?.scrollIntoView({ behavior: 'smooth' });
+        }}>Se connecter</button>
+      </nav>
 
-      {/* Hero (Login) */}
-      <div style={{ minHeight: '80vh', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '40px 20px' }}>
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '60px', maxWidth: '1100px', width: '100%', alignItems: 'center', justifyContent: 'center' }}>
-          
-          {/* Texte de gauche */}
-          <div style={{ flex: 1, minWidth: '300px', maxWidth: '500px' }}>
-            <h2 style={{ color: '#fff', fontSize: '48px', fontWeight: 800, lineHeight: 1.1, marginBottom: '20px' }}>
-              Construisez avec <br />
-              <span style={{ background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>l'API VOKYVO</span>
-            </h2>
-            <p style={{ color: '#aaa', fontSize: '18px', marginBottom: '30px', lineHeight: 1.6 }}>
-              Connectez vos bots, vos journaux ou vos outils. Publiez automatiquement sur le fil VOKYVO Social, appelez VOKYVO AI et consommez les données du Terminal (COT, Retail, Fear & Greed, candles, quotes) en quelques lignes de code.
-            </p>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '15px' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '10px', color: '#ccc' }}>
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#667eea" strokeWidth="2"><polyline points="20 6 9 17 4 12"/></svg>
-                Publication automatique illimitée
-              </div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '10px', color: '#ccc' }}>
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#667eea" strokeWidth="2"><polyline points="20 6 9 17 4 12"/></svg>
-                Clés API sécurisées et révocables
-              </div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '10px', color: '#ccc' }}>
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#667eea" strokeWidth="2"><polyline points="20 6 9 17 4 12"/></svg>
-                Documentation et exemples cURL
-              </div>
-            </div>
+      <section className="csl-hero">
+        <span className="csl-badge">● API gratuite · Compte VOKYVO</span>
+        <h1>Construisez avec<br />l'API VOKYVO</h1>
+        <p>Connectez vos bots, vos journaux ou vos outils. Publiez automatiquement sur le fil VOKYVO Social, appelez VOKYVO AI et consommez les données du Terminal (COT, Retail, Fear &amp; Greed, candles, quotes) en quelques lignes de code.</p>
+        <div className="actions">
+          <button className="csl-btn-primary" onClick={() => {
+            document.getElementById('csl-connexion')?.scrollIntoView({ behavior: 'smooth' });
+          }}>Se connecter</button>
+          <a className="csl-btn-secondary" href="https://vokyvo.com">Créer un compte</a>
+        </div>
+
+        <div className="csl-mockup">
+          <div className="csl-mockup-bar">
+            <span className="csl-dot" style={{ background: '#ef5350' }}></span>
+            <span className="csl-dot" style={{ background: '#ffd700' }}></span>
+            <span className="csl-dot" style={{ background: '#26a69a' }}></span>
+            <span style={{ marginLeft: '12px', color: '#8a8a9e', fontSize: '12px' }}>api.vokyvo.com</span>
           </div>
+          <pre className="csl-code">{`<span class="c"># Publier un post</span>
+<span class="k">curl</span> -X POST https://api.vokyvo.com/api/social/publier/ \\
+  -H <span class="s">"Authorization: Bearer vky_..."</span> \\
+  -d <span class="s">'{"texte": "Mon post automatique !"}'</span>
 
-          {/* Formulaire de droite */}
-          <div style={{ flex: 1, minWidth: '300px', maxWidth: '400px' }}>
-            <h3 style={{ color: '#fff', fontSize: '22px', marginBottom: '10px' }}>Se connecter avec VOKYVO</h3>
-            <p style={{ color: '#888', fontSize: '14px', marginBottom: '8px' }}>Utilisez votre compte VOKYVO pour accéder à la console.</p>
-            <p style={{ color: '#888', fontSize: '13px', marginBottom: '25px' }}>Pas encore de compte ? <a href="https://vokyvo.com" style={{ color: '#667eea', textDecoration: 'none' }}>Créez-le sur vokyvo.com</a></p>
-            
-            <form onSubmit={handleSubmit}>
-              <input
-                type="email"
-                placeholder="Email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                style={{ width: '100%', padding: '16px', borderRadius: '12px', border: '1px solid #2a2a3e', background: 'rgba(0,0,0,0.3)', color: '#fff', marginBottom: '15px', outline: 'none', fontSize: '15px' }}
-              />
-              <input
-                type="password"
-                placeholder="Mot de passe"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                style={{ width: '100%', padding: '16px', borderRadius: '12px', border: '1px solid #2a2a3e', background: 'rgba(0,0,0,0.3)', color: '#fff', marginBottom: '25px', outline: 'none', fontSize: '15px' }}
-              />
-              <button
-                type="submit"
-                disabled={loading}
-                style={{ width: '100%', padding: '16px', borderRadius: '12px', background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)', color: '#fff', fontWeight: 700, fontSize: '16px', border: 'none', cursor: 'pointer', opacity: loading ? 0.7 : 1 }}
-              >
-                {loading ? (
-                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}>
-                    <div style={{ width: '16px', height: '16px', border: '2px solid #fff', borderTopColor: 'transparent', borderRadius: '50%', animation: 'spin 1s linear infinite' }}></div>
-                    Connexion...
-                  </div>
-                ) : 'Se connecter avec VOKYVO'}
-              </button>
-              {erreur && <p style={{ color: '#dc3545', textAlign: 'center', marginTop: '15px', fontSize: '14px', background: 'rgba(220,53,69,0.1)', padding: '10px', borderRadius: '8px' }}>{erreur}</p>}
-            </form>
+<span class="c"># Appeler VOKYVO AI</span>
+<span class="k">curl</span> -X POST https://api.vokyvo.com/api/ia/chat/ \\
+  -H <span class="s">"Authorization: Bearer vok_..."</span> \\
+  -d <span class="s">'{"message": "Bonjour !"}'</span>`}</pre>
+        </div>
+      </section>
+
+      <section className="csl-section" id="fonctionnalites">
+        <h2>Tout ce que vous pouvez faire</h2>
+        <p className="sub">Une API simple pour automatiser vos flux, alimenter vos outils et exploiter la donnée.</p>
+        <div className="csl-grid">
+          <div className="csl-card">
+            <div className="icon">📱</div>
+            <h3>VOKYVO Social</h3>
+            <p>Publiez automatiquement sur le fil VOKYVO Social depuis vos bots, journaux ou outils.</p>
+          </div>
+          <div className="csl-card">
+            <div className="icon">🤖</div>
+            <h3>VOKYVO AI</h3>
+            <p>Appelez l'assistant IA et recevez ses réponses directement dans vos applications.</p>
+          </div>
+          <div className="csl-card">
+            <div className="icon">📊</div>
+            <h3>Données Terminal</h3>
+            <p>COT, Retail, Fear &amp; Greed, candles, quotes — consommez les données du terminal en JSON.</p>
+          </div>
+          <div className="csl-card">
+            <div className="icon">🔑</div>
+            <h3>Clés révocables</h3>
+            <p>Générez des clés par usage (social, ia, data). Révoquez-les à tout moment.</p>
+          </div>
+          <div className="csl-card">
+            <div className="icon">🛡️</div>
+            <h3>Rate limit clair</h3>
+            <p>Des quotas par heure et par jour, affichés dans la console. Pas de surprise.</p>
+          </div>
+          <div className="csl-card">
+            <div className="icon">📚</div>
+            <h3>Exemples cURL</h3>
+            <p>Des exemples prêts à copier pour chaque API. Rien de plus à installer.</p>
           </div>
         </div>
-      </div>
+      </section>
 
-      {/* Section : Comment ça marche */}
-      <div style={{ padding: '80px 20px', borderTop: '1px solid rgba(255,255,255,0.05)' }}>
-        <div style={{ maxWidth: '1100px', margin: '0 auto' }}>
-          <h2 style={{ color: '#fff', fontSize: '36px', fontWeight: 800, textAlign: 'center', marginBottom: '15px' }}>Comment ça marche</h2>
-          <p style={{ color: '#888', fontSize: '18px', textAlign: 'center', marginBottom: '60px' }}>Trois étapes pour publier automatiquement.</p>
-          
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '30px' }}>
-            <div style={{ textAlign: 'center' }}>
-              <div style={{ width: '60px', height: '60px', borderRadius: '50%', background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 20px', fontSize: '24px', fontWeight: 800, color: '#fff' }}>1</div>
-              <h3 style={{ color: '#fff', fontSize: '20px', marginBottom: '10px' }}>Créez une clé</h3>
-              <p style={{ color: '#888', fontSize: '15px' }}>Connectez-vous et générez une clé API depuis votre console.</p>
-            </div>
-            <div style={{ textAlign: 'center' }}>
-              <div style={{ width: '60px', height: '60px', borderRadius: '50%', background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 20px', fontSize: '24px', fontWeight: 800, color: '#fff' }}>2</div>
-              <h3 style={{ color: '#fff', fontSize: '20px', marginBottom: '10px' }}>Envoyez une requête</h3>
-              <p style={{ color: '#888', fontSize: '15px' }}>Utilisez cURL, Python ou n'importe quel langage pour publier.</p>
-            </div>
-            <div style={{ textAlign: 'center' }}>
-              <div style={{ width: '60px', height: '60px', borderRadius: '50%', background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 20px', fontSize: '24px', fontWeight: 800, color: '#fff' }}>3</div>
-              <h3 style={{ color: '#fff', fontSize: '20px', marginBottom: '10px' }}>C'est publié</h3>
-              <p style={{ color: '#888', fontSize: '15px' }}>Votre post apparaît instantanément sur le fil VOKYVO Social, ou votre requête IA reçoit sa réponse.</p>
-            </div>
+      <section className="csl-section" id="comment">
+        <h2>Comment ça marche</h2>
+        <p className="sub">Trois étapes pour publier automatiquement.</p>
+        <div className="csl-steps">
+          <div className="csl-step">
+            <div className="num">1</div>
+            <h3>Créez une clé</h3>
+            <p>Connectez-vous et générez une clé API depuis votre console.</p>
+          </div>
+          <div className="csl-step">
+            <div className="num">2</div>
+            <h3>Envoyez une requête</h3>
+            <p>Utilisez cURL, Python ou n'importe quel langage pour publier.</p>
+          </div>
+          <div className="csl-step">
+            <div className="num">3</div>
+            <h3>C'est publié</h3>
+            <p>Votre post apparaît instantanément sur le fil VOKYVO Social, ou votre requête IA reçoit sa réponse.</p>
           </div>
         </div>
-      </div>
+      </section>
 
-      {/* Section : Exemple de code */}
-      <div style={{ padding: '80px 20px', borderTop: '1px solid rgba(255,255,255,0.05)' }}>
-        <div style={{ maxWidth: '900px', margin: '0 auto' }}>
-          <h2 style={{ color: '#fff', fontSize: '36px', fontWeight: 800, textAlign: 'center', marginBottom: '15px' }}>Simple comme une requête</h2>
-          <p style={{ color: '#888', fontSize: '18px', textAlign: 'center', marginBottom: '40px' }}>Publiez un post, appelez VOKYVO AI ou consommez les données Terminal en une seule requête HTTP.</p>
-          
-          <pre style={{ background: 'rgba(0,0,0,0.5)', border: '1px solid #2a2a3e', borderRadius: '16px', padding: '30px', fontSize: '15px', overflowX: 'auto', color: '#ccc', fontFamily: 'monospace', lineHeight: 1.8 }}>
-{`# API Social
+      <section className="csl-section" id="exemples" style={{ maxWidth: 900 }}>
+        <h2>Simple comme une requête</h2>
+        <p className="sub">Publiez un post, appelez VOKYVO AI ou consommez les données Terminal en une seule requête HTTP.</p>
+
+        <pre className="csl-code" style={{ background: 'rgba(0,0,0,0.5)', border: '1px solid #2a2a3e', borderRadius: '16px', padding: '30px', fontSize: '15px', marginBottom: '16px' }}>{`# API Social
 curl -X POST https://api.vokyvo.com/api/social/publier/ \\
   -H "Content-Type: application/json" \\
   -H "Authorization: Bearer vky_votre_cle_social" \\
-  -d '{"texte": "Mon post automatique !"}'`}
-          </pre>
+  -d '{"texte": "Mon post automatique !"}'`}</pre>
 
-          <pre style={{ background: 'rgba(0,0,0,0.5)', border: '1px solid #2a2a3e', borderRadius: '16px', padding: '30px', fontSize: '15px', overflowX: 'auto', color: '#ccc', fontFamily: 'monospace', lineHeight: 1.8, marginTop: '16px' }}>
-{`# API IA (VOKYVO AI)
+        <pre className="csl-code" style={{ background: 'rgba(0,0,0,0.5)', border: '1px solid #2a2a3e', borderRadius: '16px', padding: '30px', fontSize: '15px', marginBottom: '16px' }}>{`# API IA (VOKYVO AI)
 curl -X POST https://api.vokyvo.com/api/ia/chat/ \\
   -H "Content-Type: application/json" \\
   -H "Authorization: Bearer vok_votre_cle_ia" \\
-  -d '{"message": "Bonjour VOKYVO AI !"}'`}
-          </pre>
+  -d '{"message": "Bonjour VOKYVO AI !"}'`}</pre>
 
-          <pre style={{ background: 'rgba(0,0,0,0.5)', border: '1px solid #2a2a3e', borderRadius: '16px', padding: '30px', fontSize: '15px', overflowX: 'auto', color: '#ccc', fontFamily: 'monospace', lineHeight: 1.8, marginTop: '16px' }}>
-{`# API Terminal (Data)
+        <pre className="csl-code" style={{ background: 'rgba(0,0,0,0.5)', border: '1px solid #2a2a3e', borderRadius: '16px', padding: '30px', fontSize: '15px' }}>{`# API Terminal (Data)
 curl https://api.vokyvo.com/api/terminal/cot \\
-  -H "Authorization: Bearer vkd_votre_cle_data"`}
-          </pre>
-        </div>
-      </div>
+  -H "Authorization: Bearer vkd_votre_cle_data"`}</pre>
+      </section>
 
-      {/* Footer */}
-      <div style={{ padding: '40px 20px', textAlign: 'center', borderTop: '1px solid rgba(255,255,255,0.05)' }}>
-        <p style={{ color: '#666', fontSize: '13px', margin: 0 }}>© 2026 VOKYVO LABS — Ouagadougou, Burkina Faso</p>
-        <div style={{ marginTop: '10px', display: 'flex', justifyContent: 'center', gap: '15px', flexWrap: 'wrap', padding: '0 20px' }}>
-          <a href="https://vokyvo.com/cgu" style={{ color: '#667eea', fontSize: '13px', textDecoration: 'none' }}>CGU</a>
-          <a href="https://vokyvo.com/confidentialite" style={{ color: '#667eea', fontSize: '13px', textDecoration: 'none' }}>Confidentialité</a>
-          <a href="https://vokyvo.com/a-propos" style={{ color: '#667eea', fontSize: '13px', textDecoration: 'none' }}>À propos</a>
-          <a href="https://vokyvo.com/blog" style={{ color: '#667eea', fontSize: '13px', textDecoration: 'none' }}>Blog</a>
-          <a href="https://vokyvo.com/help" style={{ color: '#667eea', fontSize: '13px', textDecoration: 'none' }}>Aide</a>
-          <a href="https://vokyvo.com/aron-vokouma" style={{ color: '#667eea', fontSize: '13px', textDecoration: 'none' }}>Fondateur</a>
-          <a href="https://status.vokyvo.com/status/vokyvo" style={{ color: '#667eea', fontSize: '13px', textDecoration: 'none' }}>Status</a>
-          <a href="mailto:support@vokyvo.com" style={{ color: '#667eea', fontSize: '13px', textDecoration: 'none' }}>Support</a>
+      <section className="csl-section" id="csl-connexion" style={{ maxWidth: 460 }}>
+        <h2>Rejoindre la console</h2>
+        <p className="sub">Connectez-vous avec votre compte VOKYVO pour accéder à vos clés API.</p>
+
+        <div className="csl-login">
+          <h3>Se connecter avec VOKYVO</h3>
+          <p className="hint">Utilisez votre compte VOKYVO pour accéder à la console.</p>
+          <p className="signup">Pas encore de compte ? <a href="https://vokyvo.com">Créez-le sur vokyvo.com</a></p>
+
+          <form onSubmit={handleSubmit}>
+            <input
+              type="email"
+              placeholder="Email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              required
+            />
+            <input
+              type="password"
+              placeholder="Mot de passe"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              required
+            />
+            <button type="submit" disabled={loading}>
+              {loading ? 'Connexion...' : 'Se connecter avec VOKYVO'}
+            </button>
+            {erreur && <p className="csl-err">{erreur}</p>}
+          </form>
         </div>
-      </div>
+      </section>
+
+      <section className="csl-cta-final">
+        <h2>Prêt à automatiser ?</h2>
+        <p>Créez votre compte sur vokyvo.com, connectez-vous à la console et générez votre première clé API.</p>
+        <a className="csl-btn-primary" href="https://vokyvo.com">Créer mon compte</a>
+      </section>
+
+      <footer className="csl-footer">
+        <div style={{ display: 'flex', justifyContent: 'center', gap: '16px', flexWrap: 'wrap', marginBottom: '14px' }}>
+          <a href="https://vokyvo.com/a-propos">À propos</a>
+          <a href="https://vokyvo.com/blog">Blog</a>
+          <a href="https://vokyvo.com/confidentialite">Confidentialité</a>
+          <a href="https://vokyvo.com/cgu">CGU</a>
+          <a href="https://vokyvo.com/aron-vokouma">Fondateur</a>
+          <a href="https://vokyvo.com/help">Aide</a>
+          <a href="https://tv.vokyvo.com">TV</a>
+          <a href="https://terminal.vokyvo.com">Terminal</a>
+          <a href="https://vokyvo.com">VOKYVO</a>
+        </div>
+        <div style={{ marginBottom: '10px' }}>
+          <a href="https://stats.uptimerobot.com/0DXeqdPiLO" target="_blank" rel="noopener noreferrer"
+            style={{ color: '#28a745', fontSize: '12px', textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
+            <svg width="10" height="10" viewBox="0 0 24 24" fill="#28a745"><circle cx="12" cy="12" r="10"/></svg>
+            Status
+          </a>
+        </div>
+        <div>Built in Ouagadougou for everyone everywhere · © 2027 VOKYVO LABS · <a href="https://vokyvo.com">vokyvo.com</a></div>
+      </footer>
     </div>
+    </>
   );
 }
